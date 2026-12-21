@@ -1,5 +1,5 @@
 // ===========================
-// ルーレットの抽選（5000兆円欲しい館の /hade/roulette/ がこの URL で読む。写しを持たない: D312・ROADMAP 7.46.1）
+// ルーレットの抽選（/web-roulette/ と、5000兆円欲しい館の /hade/roulette/ が同じ URL で読む。写しを持たない: D312・ROADMAP 7.46.1）
 // 乱数の出どころ（0 以上 1 未満を返す関数）を外から受け取る純粋関数。ブラウザでは Math.random、テスト（この repo と hade の tests）では seeded
 // ブラウザでは window.RoulettePick、Node（テスト）では module.exports で使う
 // ===========================
@@ -55,8 +55,14 @@
     return results;
   }
 
+  /** ボタンを押した時の知らせ（D578: alert で出さず、画面の中に出す）。'start' は候補 0、'shuffle' は候補 2 つ未満で字を返し、通れば '' */
+  function buttonNotice(kind, count) {
+    if (kind === 'start') return count === 0 ? '候補がありません。候補を追加してください。' : '';
+    if (kind === 'shuffle') return count < 2 ? 'シャッフルには2つ以上の候補が必要です。' : '';
+    return '';
+  }
 
-  var api = { parseText: parseText, seeded: seeded, pickMultiple: pickMultiple };
+  var api = { parseText: parseText, seeded: seeded, pickMultiple: pickMultiple, buttonNotice: buttonNotice };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RoulettePick = api;
 })(this);

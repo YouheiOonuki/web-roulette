@@ -1,6 +1,6 @@
 /* ===========================
    あみだくじのページ（amida/index.html と amida/guide.html）だけが読む
-   入口（index.html）・お題（odai/）・印刷の着地（print/）は style.css を読む
+   ルーレット本体（index.html）・お題（odai/）・小道具（dice/）は style.css を読む
    色はトークン（--bg / --card / --text / --muted / --accent / --border）だけを使う。
    ダークモードは端末の設定に自動で合わせる（prefers-color-scheme。手動切替は付けない）
    =========================== */
