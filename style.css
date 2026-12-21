@@ -83,6 +83,7 @@ body { min-height: 100vh; }
 
 /* ヘッダー */
 .app-header { text-align: center; padding: var(--sp-4); border-bottom: 1px solid var(--border); }
+.app-header h1 { word-break: auto-phrase; text-wrap: balance; }
 .subtitle { color: var(--muted); font-size: var(--fs-s); margin-top: var(--sp-1); }
 
 /* レイアウト */
@@ -90,42 +91,68 @@ body { min-height: 100vh; }
 .app-main section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-4); margin-bottom: var(--sp-4); }
 .app-main h2 { margin-bottom: var(--sp-3); }
 
-/* ルーレット表示 */
-.roulette-display {
-  text-align: center; padding: var(--sp-8) var(--sp-4); margin-bottom: var(--sp-4);
-  background: var(--bg-2); border: var(--line-input) solid var(--border); border-radius: var(--radius);
-  min-height: 90px; display: flex; align-items: center; justify-content: center;
+/* 輪。色は 8 つで、字（--wheel-ink）とはどれも 4.5:1 以上（tests/wheel.test.js）。明るい表示と暗い表示で同じ色 */
+.roulette-section {
+  --wheel-1: #f0c95a; --wheel-2: #e79a86; --wheel-3: #8fb8dc; --wheel-4: #93c79f;
+  --wheel-5: #eaae6e; --wheel-6: #bda9d6; --wheel-7: #f4efe2; --wheel-8: #6fc3d4;
+  --wheel-ink: #1d2125;
+  display: grid; gap: var(--sp-3);
 }
-.roulette-text { font-size: 2rem; font-weight: 800; }
-.roulette-display.spinning { border-color: var(--accent); }
-.roulette-display.decided { border-color: var(--accent); animation: pulse-border 0.5s ease 3; }
-@keyframes pulse-border {
-  0%, 100% { box-shadow: 0 0 5px var(--accent); }
-  50%       { box-shadow: 0 0 20px var(--accent); }
-}
+.wheel-area, .wheel-side { min-width: 0; }
+.wheel-area { overflow-x: clip; }   /* 斜めに向いた輪の四角の角が、頁の横幅を広げない */
+.wheel-side { display: grid; gap: var(--sp-3); align-content: center; }
+/* 輪の上の 1 行。高さを先に取り、名前が替わっても輪が動かない */
+.wheel-name { min-height: 4.5rem; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 2.25rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.wheel-name.is-mid { font-size: 1.5rem; }
+.wheel-name.is-long { font-size: 1.125rem; }
+.wheel-name.is-idle { color: var(--muted); font-size: var(--fs-l); }
+.wheel-name.is-spinning { display: block; line-height: 4.5rem; font-size: var(--fs-l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wheel-name.is-spinning.is-long { font-size: var(--fs-m); }
+.wheel-name.is-hit { color: var(--accent); animation: wheel-hit 0.25s ease-out; }
+.wheel-name.is-list { flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-l); }
+@keyframes wheel-hit { from { transform: scale(0.8); } }
+.wheel { position: relative; width: min(100%, 300px, 44svh); aspect-ratio: 1; margin: var(--sp-4) auto 0; }   /* 上の間は、縁から出る針の頭の分 */
+.wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel-cap { overflow: visible; }
+.wheel-sector path { stroke: var(--wheel-ink); stroke-linejoin: round; }
+.wheel-sector text { fill: var(--wheel-ink); font-weight: 700; }
+.wheel-sector.is-out path { fill: var(--bg-2); }
+.wheel-sector.is-out text { fill: var(--muted); }
+@media (prefers-color-scheme: dark) { .wheel-sector.is-out path { fill: var(--border); } }   /* 暗い --bg-2 は面と見分けがつかない */
+.wheel-sector.is-hit path { stroke-width: 3.5; }
+.wheel-empty { fill: var(--bg-2); }
+.wheel-rim { fill: none; stroke: var(--accent); stroke-width: 7; }
+.wheel-peg { fill: var(--on-accent); }
+.wheel-hub { fill: var(--card); stroke: var(--accent); stroke-width: 5; }
+.wheel-needle { fill: var(--text); stroke: var(--card); stroke-width: 2.5; stroke-linejoin: round; transform-origin: 0 -106px; }
 
-/* 結果表示 */
-.result-display { text-align: center; padding: var(--sp-3) var(--sp-4); background: var(--card); border: var(--line-input) solid var(--accent); border-radius: var(--radius); margin-bottom: var(--sp-4); }
-.result-display.hidden { display: none; }
-.result-display .result-label { font-size: var(--fs-s); font-weight: 400; color: var(--muted); margin-bottom: var(--sp-1); }
-.result-text { font-size: var(--fs-xl); font-weight: 800; color: var(--accent); }
-.result-text.multi { font-size: var(--fs-m); display: flex; flex-direction: column; gap: var(--sp-1); }
-.result-item { display: inline-block; padding: var(--sp-1) var(--sp-3); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font-weight: 700; }
-
-/* 選択数 + ボタン */
-.roulette-controls { display: flex; align-items: center; gap: var(--sp-4); justify-content: space-between; flex-wrap: wrap; }
+/* お題の札: 狭い画面は 2 段を横に送る */
+.odai-chips { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: max-content; gap: var(--sp-2); overflow-x: auto; margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-1) var(--sp-4); }
+.odai-chips .chip { font-size: var(--fs-s); }
+.odai-chips .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.odai-chips .chip[aria-pressed="true"]::before { content: '✓'; margin-right: var(--sp-1); }
+.start-btn.btn-primary { width: 100%; min-height: 56px; font-size: var(--fs-l); }
+.start-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .select-count-group { display: flex; align-items: center; gap: var(--sp-2); color: var(--muted); }
 .select-count-group input[type="number"] { width: 5rem; text-align: center; }
 .select-count-max { font-size: var(--fs-s); color: var(--muted); }
-.roulette-buttons { display: flex; gap: var(--sp-2); }
+.roulette-section + .sibling-links { margin: 0 0 var(--sp-4); }
+
+/* PC: 左に輪、右にお題と「回す」。1 画面に入れる */
+@media (min-width: 900px) {
+  .app-main:has(.roulette-section) { max-width: 960px; }
+  .roulette-section { grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
+  .wheel { width: min(100%, 400px, 56svh); }
+  .odai-chips { display: flex; flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+}
 
 /* 候補一覧 */
 .candidate-list { position: relative; /* 項目の offsetTop をリスト基準にするため */ list-style: none; max-height: 280px; overflow-y: auto; }
 .candidate-item { display: flex; justify-content: space-between; align-items: center; padding: var(--sp-1) var(--sp-3); border-bottom: 1px solid var(--border); }
 .candidate-item:last-child { border-bottom: none; }
-/* アニメーション中のハイライト（一時的）と、複数選択で確定したアイテム */
-.candidate-item.highlight { background: var(--accent); color: var(--on-accent); }
+/* 当たった候補 */
 .candidate-item.locked { background: var(--ok); color: var(--on-accent); }
+.candidate-item.locked .candidate-name::before { content: '✓ '; }
 .candidate-item.locked .candidate-delete { color: inherit; opacity: 0.6; }
 .candidate-info { display: flex; align-items: center; gap: var(--sp-2); flex: 1; }
 .candidate-weight { display: none; }
@@ -143,16 +170,12 @@ textarea { width: 100%; line-height: var(--lh-body); resize: vertical; }
 .input-controls { display: flex; align-items: center; justify-content: space-between; margin-top: var(--sp-2); gap: var(--sp-2); flex-wrap: wrap; }
 .delimiter-select { display: flex; align-items: center; gap: var(--sp-2); }
 .input-group .delimiter-select label { display: inline; font-weight: 400; margin-bottom: 0; }
-.file-upload-area input[type="file"] { max-width: 100%; }
 .file-hint { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-2); }   /* 上の選ぶ欄との間 8px（Q-418） */
-.file-hint a { display: inline-flex; align-items: center; min-height: var(--tap); }
-#odai-select { flex: 1; min-width: 0; }
 
 /* ボタン（主は .btn-primary、ほかは .btn。色と線は皮が持つ） */
 .btn, .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); }
 a.btn, a.btn-primary { text-decoration: none; text-align: center; }
 .btn:disabled, .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-.roulette-buttons .btn-primary { padding: 0 var(--sp-6); }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; }
 
 /* 履歴 */
@@ -253,12 +276,7 @@ nav.card .small a { margin-block: var(--sp-1); }   /* 目次が折れたとき�
 
 /* レスポンシブ */
 @media (max-width: 600px) {
-  .roulette-text { font-size: var(--fs-xl); }
-  .result-text { font-size: var(--fs-l); }
   .settings-grid { grid-template-columns: repeat(2, 1fr); }
-  .roulette-controls { flex-direction: column; align-items: stretch; gap: var(--sp-3); }
-  .roulette-buttons { justify-content: center; }
-  .roulette-buttons .btn-primary { flex: 1; }
   .site-nav { flex-direction: column; align-items: flex-start; }
   .nav-links { gap: var(--sp-2) var(--sp-3); }
 }

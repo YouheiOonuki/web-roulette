@@ -1,6 +1,6 @@
 // ===========================
 // ルーレット / くじ引きアプリ - main.js
-// 複数選択対応版
+// 当たりは pick.js が決め、輪（wheel.js）がその扇形で止まる
 // ===========================
 
 (function () {
@@ -15,27 +15,29 @@
 
   var DEFAULT_CANDIDATES = ['カレー', 'ラーメン', '寿司', '焼肉', 'パスタ'];
   var MAX_HISTORY = 10;
+  var MAX_SELECT = 5;       // 1 回に選べる数
+  var SPIN_MS = 3000;       // 1 個目に回す時間
+  var NEXT_MS = 1500;       // 2 個目からの時間
+  var PAUSE_MS = 600;       // 次を回すまでの間
   var TOOL = 'web-roulette';
 
   // --- DOM要素 ---
   var dom = {
-    animationToggle: document.getElementById('animation-toggle'),
+    instantToggle: document.getElementById('instant-toggle'),
     weightToggle: document.getElementById('weight-toggle'),
     historyToggle: document.getElementById('history-toggle'),
     candidateInput: document.getElementById('candidate-input'),
     delimiter: document.getElementById('delimiter'),
     addBtn: document.getElementById('add-btn'),
-    fileUpload: document.getElementById('file-upload'),
     resetBtn: document.getElementById('reset-btn'),
     presetBtn: document.getElementById('preset-btn'),
     candidateList: document.getElementById('candidate-list'),
     candidateCount: document.getElementById('candidate-count'),
-    rouletteDisplay: document.getElementById('roulette-display'),
-    rouletteText: document.getElementById('roulette-text'),
-    resultDisplay: document.getElementById('result-display'),
-    resultText: document.getElementById('result-text'),
+    wheel: document.getElementById('wheel'),
+    wheelName: document.getElementById('wheel-name'),
+    resultStatus: document.getElementById('result-status'),
+    odaiChips: document.getElementById('odai-chips'),
     startBtn: document.getElementById('start-btn'),
-    shuffleBtn: document.getElementById('shuffle-btn'),
     selectCount: document.getElementById('select-count'),
     selectCountMax: document.getElementById('select-count-max'),
     historySection: document.getElementById('history-section'),
@@ -45,8 +47,6 @@
     backupImportBtn: document.getElementById('backup-import'),
     backupFile: document.getElementById('backup-file'),
     backupMsg: document.getElementById('backup-msg'),
-    odaiSelect: document.getElementById('odai-select'),
-    odaiBtn: document.getElementById('odai-btn'),
     rouletteError: document.getElementById('roulette-error'),
   };
   var AMIDA_KEY = 'web-roulette_amida';   // あみだくじのページ（amida/）の保存。書き出しのファイルに一緒に入れる
@@ -55,11 +55,12 @@
   var candidates = []; // { name: string, weight: number }[]
   var history = [];
   var settings = {
-    animation: true,
+    animation: true,        // false は「すぐ結果を出す」
     weightEnabled: false,
     historyEnabled: true,
   };
   var isSpinning = false;
+  var wheel = window.RouletteWheel.create(dom.wheel);
 
   // ===========================
   // ローカルストレージ
@@ -127,35 +128,41 @@
   }
 
   // --- お題の一覧（odai.js。K98）を候補に読み込む ---
-  function fillOdaiSelect() {
-    if (!window.Odai || !dom.odaiSelect) return;
+  function makeOdaiChips() {
     window.Odai.LISTS.forEach(function (l) {
-      var opt = document.createElement('option');
-      opt.value = l.id;
-      opt.textContent = l.title + '（' + l.items.length + '）';
-      dom.odaiSelect.appendChild(opt);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.setAttribute('data-odai', l.id);
+      btn.textContent = l.title;
+      btn.addEventListener('click', function () { loadOdai(l.id, true); });
+      dom.odaiChips.appendChild(btn);
     });
   }
 
-  function sameAsDefault() {
-    return candidates.length === DEFAULT_CANDIDATES.length &&
-      candidates.every(function (c, i) { return c.name === DEFAULT_CANDIDATES[i]; });
+  // 候補が names のまま（足す・消す・重みを変えるをしていない）か
+  function sameAs(names) {
+    return candidates.length === names.length &&
+      candidates.every(function (c, i) { return c.name === names[i] && c.weight === 1; });
   }
 
-  // ask: 今の候補が最初の 5 つでも空でもないときだけ、置き換えてよいか聞く
+  // 自分で入れた候補か（最初の 5 つ・お題のまま・空なら、置き換えても失う物が無い）
+  function isOwnList() {
+    return candidates.length > 0 && !sameAs(DEFAULT_CANDIDATES) &&
+      !window.Odai.LISTS.some(function (l) { return sameAs(l.items); });
+  }
+
+  // ask: 今の候補が自分で入れた物のときだけ、置き換えてよいか聞く
   function loadOdai(id, ask) {
-    var l = window.Odai && window.Odai.byId(id);
-    if (!l || isSpinning) return false;
-    if (ask && candidates.length > 0 && !sameAsDefault() &&
-        !confirm('今の候補（' + candidates.length + '件）を「' + l.title + '」に置き換えますか？')) return false;
+    var l = window.Odai.byId(id);
+    if (!l || isSpinning) return;
+    if (ask && isOwnList() &&
+        !confirm('今の候補（' + candidates.length + '件）を「' + l.title + '」に置き換えますか？')) return;
     candidates = l.items.map(function (name) { return { name: name, weight: 1 }; });
     saveCandidates();
+    dom.selectCount.value = 1;
     renderCandidates();
     updateSelectCountMax();
-    dom.selectCount.value = 1;
-    dom.resultDisplay.classList.add('hidden');
-    dom.rouletteText.textContent = l.title;
-    return true;
   }
 
   function parseText(text, delimiterType) { return Pick.parseText(text, delimiterType); }
@@ -170,7 +177,7 @@
   }
 
   function removeCandidate(index) {
-    var removed = candidates.splice(index, 1);
+    candidates.splice(index, 1);
     saveCandidates();
     renderCandidates();
     updateSelectCountMax();
@@ -180,14 +187,15 @@
     if (candidates[index]) {
       candidates[index].weight = parseInt(weight, 10);
       saveCandidates();
+      resetWheel();
     }
   }
 
   // 選択数の上限を更新
   function updateSelectCountMax() {
-    var max = candidates.length || 1;
+    var max = Math.min(MAX_SELECT, candidates.length) || 1;
     dom.selectCount.max = max;
-    dom.selectCountMax.textContent = '/ ' + candidates.length + '件';
+    dom.selectCountMax.textContent = '1〜' + max;
     // 現在値が上限を超えていたら補正
     if (parseInt(dom.selectCount.value, 10) > max) {
       dom.selectCount.value = max;
@@ -198,28 +206,30 @@
   // 候補一覧の描画
   // ===========================
 
-  // --- スタート・シャッフルの知らせ（D578。#result-display・#roulette-display は結果の箱なので使わない） ---
-  // 出した知らせは、同じボタンが次に通った時か、候補の数が条件を外れた時（renderCandidates）に消す
-  var noticeKind = null;
-  function showNotice(kind) {
-    var msg = Pick.buttonNotice(kind, candidates.length);
-    if (msg) {
-      noticeKind = kind;
-      dom.rouletteError.textContent = msg;
-      dom.rouletteError.hidden = false;
-      return true;
-    }
-    if (noticeKind === kind) clearNotice();
-    return false;
+  // --- 「回す」の知らせ（D578）。候補が 0 のとき出し、候補が入ったら（renderCandidates）消す ---
+  function showNotice() {
+    var msg = Pick.buttonNotice(candidates.length);
+    dom.rouletteError.textContent = msg;
+    dom.rouletteError.hidden = !msg;
+    return !!msg;
   }
-  function clearNotice() {
-    noticeKind = null;
-    dom.rouletteError.textContent = '';
-    dom.rouletteError.hidden = true;
+
+  // 輪を今の候補で描き直し、前の当たりを消す。お題のままなら、その題を名前の行に出す
+  function resetWheel() {
+    var odai = null;
+    window.Odai.LISTS.forEach(function (l) { if (sameAs(l.items)) odai = l; });
+    dom.odaiChips.querySelectorAll('[data-odai]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(!!odai && b.getAttribute('data-odai') === odai.id));
+    });
+    wheel.draw(candidates, settings.weightEnabled);
+    showName(odai ? odai.title : '？', 'is-idle');
+    dom.resultStatus.textContent = '';
+    clearLocked();
   }
 
   function renderCandidates() {
-    if (noticeKind && !Pick.buttonNotice(noticeKind, candidates.length)) clearNotice();
+    if (candidates.length) showNotice();
+    resetWheel();
     dom.candidateList.innerHTML = '';
     dom.candidateCount.textContent = candidates.length;
 
@@ -292,176 +302,99 @@
   }
 
   // ===========================
-  // ルーレット演出
+  // 回す
   // ===========================
 
-  // ハイライト(アニメ用)をクリア。lockedは残す
-  function clearAnimHighlights() {
-    var items = dom.candidateList.querySelectorAll('.candidate-item.highlight');
-    for (var i = 0; i < items.length; i++) {
-      items[i].classList.remove('highlight');
+  // 輪の上の 1 行。state: is-idle（回す前）・is-spinning（針の下の名前）・is-hit（当たり）
+  function showName(name, state) {
+    var n = Array.from(name).length;
+    dom.wheelName.className = 'wheel-name ' + state + (n > 18 ? ' is-long' : n > 8 ? ' is-mid' : '');
+    dom.wheelName.textContent = name;
+  }
+
+  // 候補一覧の、当たりの印
+  function clearLocked() {
+    dom.candidateList.querySelectorAll('.locked').forEach(function (li) { li.classList.remove('locked'); });
+  }
+  function lock(index) {
+    var li = dom.candidateList.children[index];
+    li.classList.add('locked');
+    scrollListTo(li);
+  }
+
+  function spin() {
+    var results = weightedRandomPickMultiple(getSelectCount());
+    var order = results.map(function (r) { return r.index; });
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dom.resultStatus.textContent = '';
+    clearLocked();
+    wheel.mark([], -1);
+
+    if (!settings.animation || reduce) {
+      order.forEach(lock);
+      wheel.turnTo(order[order.length - 1]);
+      wheel.mark(order.slice(0, -1), order[order.length - 1]);
+      finish(results);
+      return;
     }
-  }
-
-  // 全ハイライト(locked含む)をクリア
-  function clearAllHighlights() {
-    var items = dom.candidateList.querySelectorAll('.candidate-item');
-    for (var i = 0; i < items.length; i++) {
-      items[i].classList.remove('highlight');
-      items[i].classList.remove('locked');
-    }
-  }
-
-  // 演出なし：即時選択
-  function instantPick() {
-    var count = getSelectCount();
-    var results = weightedRandomPickMultiple(count);
-    if (results.length === 0) return;
-
-    showResults(results);
-    addHistoryEntry(results);
-
-    // ハイライト
-    clearAllHighlights();
-    results.forEach(function (r) {
-      var items = dom.candidateList.querySelectorAll('.candidate-item');
-      if (items[r.index]) items[r.index].classList.add('locked');
-    });
-  }
-
-  // 演出あり：ドキドキルーレット（複数選択対応）
-  function animatedPick() {
-    var count = getSelectCount();
-    var results = weightedRandomPickMultiple(count);
-    if (results.length === 0) return;
 
     setSpinning(true);
-    dom.resultDisplay.classList.add('hidden');
-    dom.rouletteDisplay.classList.remove('decided');
-    clearAllHighlights();
-
-    var lockedIndices = {}; // 確定済みインデックスのセット
-    var roundIdx = 0;
-
-    function runRound() {
-      if (roundIdx >= results.length) {
-        // 全ラウンド完了
-        finishMultiRoulette(results);
-        return;
-      }
-
-      var target = results[roundIdx];
-      dom.rouletteDisplay.classList.add('spinning');
-
-      // アニメ対象：locked でない候補のみ
-      var available = [];
-      candidates.forEach(function (c, i) {
-        if (!lockedIndices[i]) {
-          available.push({ candidate: c, originalIndex: i });
+    var round = 0;
+    (function next() {
+      var out = order.slice(0, round), hit = order[round];
+      wheel.mark(out, -1);
+      wheel.spin(hit, round ? NEXT_MS : SPIN_MS, round ? 2 : 5, function (i) {
+        if (out.indexOf(i) < 0) showName(candidates[i].name, 'is-spinning');
+      }, function () {
+        wheel.mark(out, hit);
+        lock(hit);
+        round++;
+        if (round === order.length) {
+          setSpinning(false);
+          finish(results);
+          return;
         }
+        showName(results[round - 1].candidate.name, 'is-hit');
+        setTimeout(next, PAUSE_MS);
       });
-
-      if (available.length === 0) {
-        finishMultiRoulette(results);
-        return;
-      }
-
-      // 最後のステップが target に止まるよう totalSteps を調整
-      var targetAvailIdx = -1;
-      for (var a = 0; a < available.length; a++) {
-        if (available[a].originalIndex === target.index) {
-          targetAvailIdx = a;
-          break;
-        }
-      }
-
-      var minSteps = 15;
-      var remainder = minSteps % available.length;
-      var totalSteps = minSteps +
-        ((targetAvailIdx - remainder + available.length) % available.length);
-
-      var currentStep = 0;
-
-      function step() {
-        clearAnimHighlights();
-
-        var curAvailIdx = currentStep % available.length;
-        var curOrigIdx = available[curAvailIdx].originalIndex;
-
-        var items = dom.candidateList.querySelectorAll('.candidate-item');
-        if (items[curOrigIdx]) {
-          items[curOrigIdx].classList.add('highlight');
-          scrollListTo(items[curOrigIdx]);
-        }
-
-        dom.rouletteText.textContent = available[curAvailIdx].candidate.name;
-        currentStep++;
-
-        if (currentStep <= totalSteps) {
-          var baseInterval = 40;
-          var progress = currentStep / totalSteps;
-          var interval = baseInterval + Math.pow(progress, 2) * 350;
-          setTimeout(step, interval);
-        } else {
-          // このラウンドの確定処理
-          clearAnimHighlights();
-          lockedIndices[target.index] = true;
-
-          var items2 = dom.candidateList.querySelectorAll('.candidate-item');
-          if (items2[target.index]) {
-            items2[target.index].classList.add('locked');
-          }
-
-          // 中間結果表示（確定済みの分だけ渡す）
-          showPartialResults(results.slice(0, roundIdx + 1));
-
-          roundIdx++;
-
-          // 次のラウンドまで少し間を置く
-          var pause = 500;
-          setTimeout(runRound, pause);
-        }
-      }
-
-      step();
-    }
-
-    runRound();
+    })();
   }
 
-  function finishMultiRoulette(results) {
-    dom.rouletteDisplay.classList.remove('spinning');
-    dom.rouletteDisplay.classList.add('decided');
-
-    if (results.length === 1) {
-      dom.rouletteText.textContent = results[0].candidate.name;
+  // 当たりを出す。読み上げは #result-status の 1 回だけ（見える行は aria-hidden）
+  function finish(results) {
+    var names = results.map(function (r) { return r.candidate.name; });
+    if (names.length === 1) {
+      showName(names[0], 'is-hit');
     } else {
-      dom.rouletteText.textContent = results.length + '個を選択しました！';
+      dom.wheelName.className = 'wheel-name is-hit is-list';
+      dom.wheelName.textContent = '';
+      names.forEach(function (name, i) {
+        var span = document.createElement('span');
+        span.textContent = (i + 1) + '. ' + name;
+        dom.wheelName.appendChild(span);
+      });
     }
-
-    showResults(results);
+    dom.resultStatus.textContent = '結果: ' + names.join('、');
+    window.yzUsed?.();
     addHistoryEntry(results);
-
-    setSpinning(false);
   }
 
   // 回転中は候補や設定を変更できないようにロックする
   // （途中で候補が増減すると結果とハイライトの位置がずれるため）
   var SPIN_LOCK_SELECTOR =
     '.input-section button, .input-section input, .input-section textarea, .input-section select,' +
-    '.candidate-list button, .candidate-list select, #select-count, #weight-toggle';
+    '.candidate-list button, .candidate-list select, #select-count, #weight-toggle, #odai-chips button';
 
   function setSpinning(on) {
     isSpinning = on;
-    dom.startBtn.disabled = on;
-    dom.shuffleBtn.disabled = on;
+    dom.startBtn.setAttribute('aria-disabled', String(on));   // disabled にすると、キーボードの位置が外れる
     var controls = document.querySelectorAll(SPIN_LOCK_SELECTOR);
     for (var i = 0; i < controls.length; i++) {
       controls[i].disabled = on;
     }
   }
 
-  // 候補一覧の枠内だけをスクロールして、ハイライト中の候補を見える位置に保つ
+  // 候補一覧の枠内だけをスクロールして、当たりの候補を見える位置に出す
   // （scrollIntoView はページ全体まで動かしてしまうため使わない）
   function scrollListTo(item) {
     var list = dom.candidateList;
@@ -474,71 +407,11 @@
     }
   }
 
-  // 中間結果表示（確定済みの結果のみ表示）
-  function showPartialResults(confirmedResults) {
-    dom.resultDisplay.classList.remove('hidden');
-
-    if (confirmedResults.length === 1) {
-      dom.resultText.className = 'result-text';
-      dom.resultText.textContent = confirmedResults[0].candidate.name;
-      return;
-    }
-
-    dom.resultText.className = 'result-text multi';
-    dom.resultText.innerHTML = '';
-
-    for (var i = 0; i < confirmedResults.length; i++) {
-      var span = document.createElement('span');
-      span.className = 'result-item';
-      span.textContent = (i + 1) + '. ' + confirmedResults[i].candidate.name;
-      dom.resultText.appendChild(span);
-    }
-  }
-
-  // 最終結果表示
-  function showResults(results) {
-    dom.resultDisplay.classList.remove('hidden');
-    window.yzUsed?.();   // 1 件のときの早い return より前で（前は 2 件以上のときだけ数え、既定の 1 件では 0 回だった。Q-377）
-
-    if (results.length === 1) {
-      dom.resultText.className = 'result-text';
-      dom.resultText.textContent = results[0].candidate.name;
-      return;
-    }
-
-    dom.resultText.className = 'result-text multi';
-    dom.resultText.innerHTML = '';
-
-    results.forEach(function (r, i) {
-      var span = document.createElement('span');
-      span.className = 'result-item';
-      span.textContent = (i + 1) + '. ' + r.candidate.name;
-      dom.resultText.appendChild(span);
-    });
-  }
-
   // 選択数を取得
   function getSelectCount() {
     var val = parseInt(dom.selectCount.value, 10);
     if (isNaN(val) || val < 1) val = 1;
-    if (val > candidates.length) val = candidates.length;
-    return val;
-  }
-
-  // ===========================
-  // シャッフルモード
-  // ===========================
-
-  function shuffleCandidates() {
-    if (candidates.length < 2) return;
-    for (var i = candidates.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var temp = candidates[i];
-      candidates[i] = candidates[j];
-      candidates[j] = temp;
-    }
-    saveCandidates();
-    renderCandidates();
+    return Math.min(val, MAX_SELECT, candidates.length);
   }
 
   // ===========================
@@ -597,7 +470,7 @@
   // ===========================
 
   function applySettings() {
-    dom.animationToggle.checked = settings.animation;
+    dom.instantToggle.checked = !settings.animation;
     dom.weightToggle.checked = settings.weightEnabled;
     dom.historyToggle.checked = settings.historyEnabled;
 
@@ -613,8 +486,8 @@
   // ===========================
 
   function setupEventListeners() {
-    dom.animationToggle.addEventListener('change', function () {
-      settings.animation = this.checked;
+    dom.instantToggle.addEventListener('change', function () {
+      settings.animation = !this.checked;
       saveSettings();
     });
 
@@ -640,61 +513,24 @@
       }
     });
 
-    dom.fileUpload.addEventListener('change', function (e) {
-      var file = e.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (event) {
-        var text = event.target.result;
-        var names = parseText(text, dom.delimiter.value);
-        if (names.length > 0) {
-          addCandidatesFromNames(names);
-        }
-        dom.fileUpload.value = '';
-      };
-      reader.readAsText(file, 'UTF-8');
-    });
-
     dom.resetBtn.addEventListener('click', function () {
       if (confirm('候補をすべて削除しますか？ 元に戻せません。')) {
         candidates = [];
         saveCandidates();
         renderCandidates();
         updateSelectCountMax();
-        dom.resultDisplay.classList.add('hidden');
-        dom.rouletteText.textContent = '？';
       }
-    });
-
-    if (dom.odaiBtn) dom.odaiBtn.addEventListener('click', function () {
-      loadOdai(dom.odaiSelect.value, true);
     });
 
     dom.presetBtn.addEventListener('click', function () {
       setPresetCandidates();
       updateSelectCountMax();
-      dom.resultDisplay.classList.add('hidden');
-      dom.rouletteText.textContent = '？';
     });
 
     dom.startBtn.addEventListener('click', function () {
       if (isSpinning) return;
-      if (showNotice('start')) return;
-
-      dom.resultDisplay.classList.add('hidden');
-      clearAllHighlights();
-
-      if (settings.animation) {
-        animatedPick();
-      } else {
-        instantPick();
-      }
-    });
-
-    dom.shuffleBtn.addEventListener('click', function () {
-      if (isSpinning) return;
-      if (showNotice('shuffle')) return;
-      shuffleCandidates();
+      if (showNotice()) return;
+      spin();
     });
 
     dom.clearHistoryBtn.addEventListener('click', function () {
@@ -758,19 +594,17 @@
         renderCandidates();
         renderHistory();
         updateSelectCountMax();
-        dom.resultDisplay.classList.add('hidden');
-        dom.rouletteText.textContent = '？';
         dom.backupMsg.textContent = 'ファイルから読み込みました（候補 ' + candidates.length + '件）。';
       };
       reader.onerror = function () { dom.backupMsg.textContent = 'ファイルを読み取れませんでした。'; };
       reader.readAsText(file);
     });
 
-    // Space / Enter でスタート（入力欄やボタン操作中は本来の動作を優先）
+    // Space / Enter で回す（入力欄やボタン操作中は本来の動作を優先）
     document.addEventListener('keydown', function (e) {
       if (e.key !== ' ' && e.key !== 'Enter') return;
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.target.closest('input, textarea, select, button, a')) return;
+      if (e.target.closest('input, textarea, select, button, a, summary')) return;
       e.preventDefault();
       dom.startBtn.click();
     });
@@ -790,6 +624,7 @@
   function init() {
     loadSettings();
     applySettings();
+    makeOdaiChips();
 
     var hasData = loadCandidates();
     if (!hasData) {
@@ -803,12 +638,10 @@
     updateSelectCountMax();
 
     setupEventListeners();
-    fillOdaiSelect();
 
     // お題の一覧（odai/）の「ルーレットで回す」から来たとき: #odai=<id>
     var m = /^#odai=([a-z-]+)$/.exec(location.hash);
     if (m) {
-      if (dom.odaiSelect) dom.odaiSelect.value = m[1];
       loadOdai(m[1], hasData);
       try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 残っても害はない */ }
     }
