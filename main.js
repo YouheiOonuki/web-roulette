@@ -19,6 +19,7 @@
   var SPIN_MS = 3000;       // 1 個目に回す時間
   var NEXT_MS = 1500;       // 2 個目からの時間
   var PAUSE_MS = 600;       // 次を回すまでの間
+  var HAPPYO_LOAD_MS = 5000;   // 「派手に発表」の部品を待つ上限。過ぎたら、ふつうに回す
   var TOOL = 'web-roulette';
 
   // --- DOM要素 ---
@@ -38,6 +39,7 @@
     resultStatus: document.getElementById('result-status'),
     odaiChips: document.getElementById('odai-chips'),
     startBtn: document.getElementById('start-btn'),
+    happyoToggle: document.getElementById('happyo-toggle'),
     selectCount: document.getElementById('select-count'),
     selectCountMax: document.getElementById('select-count-max'),
     historySection: document.getElementById('history-section'),
@@ -58,6 +60,7 @@
     animation: true,        // false は「すぐ結果を出す」
     weightEnabled: false,
     historyEnabled: true,
+    happyo: false,          // 派手に発表
   };
   var isSpinning = false;
   var wheel = window.RouletteWheel.create(dom.wheel);
@@ -113,7 +116,7 @@
   // 乱数
   // ===========================
 
-  var Pick = window.RoulettePick;   // 抽選は pick.js（5000兆円欲しい館と共有）
+  var Pick = window.RoulettePick;   // 抽選は pick.js
 
   // ===========================
   // 候補管理
@@ -325,16 +328,26 @@
   function spin() {
     var results = weightedRandomPickMultiple(getSelectCount());
     var order = results.map(function (r) { return r.index; });
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     dom.resultStatus.textContent = '';
     clearLocked();
     wheel.mark([], -1);
+    if (settings.happyo) spinHappyo(results, order);
+    else spinWheel(results, order);
+  }
 
-    if (!settings.animation || reduce) {
-      order.forEach(lock);
-      wheel.turnTo(order[order.length - 1]);
-      wheel.mark(order.slice(0, -1), order[order.length - 1]);
-      finish(results);
+  // 輪を回さずに、当たりの扇形を針の下に置いて出す
+  function settle(results, order) {
+    var last = order[order.length - 1];
+    order.forEach(lock);
+    wheel.turnTo(last);
+    wheel.mark(order.slice(0, -1), last);
+    finish(results);
+  }
+
+  // ふつうの回し方
+  function spinWheel(results, order) {
+    if (!settings.animation || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      settle(results, order);
       return;
     }
 
@@ -360,6 +373,60 @@
     })();
   }
 
+  // --- 派手に発表（happyo/）。部品は、入れて回した時にだけ読む。読めなければ、同じ当たりのまま、ふつうに回す ---
+  var happyoParts = null, happyoAudio = null;
+
+  function loadTag(tag, attrs) {
+    return new Promise(function (resolve, reject) {
+      var e = document.createElement(tag);
+      e.onload = resolve;
+      e.onerror = function () { e.remove(); reject(new Error('読めない')); };
+      for (var k in attrs) e[k] = attrs[k];
+      document.head.appendChild(e);
+    });
+  }
+
+  function loadHappyo() {
+    if (!happyoParts) {
+      happyoParts = Promise.race([
+        Promise.all([
+          fetch('./happyo/roulette.json').then(function (r) { if (!r.ok) throw new Error('読めない'); return r.json(); }),
+          loadTag('link', { rel: 'stylesheet', href: './happyo/happyo.css' }),
+          loadTag('script', { src: './happyo/engine.js' }),
+          loadTag('script', { src: './happyo/wordart.js' }),
+          loadTag('script', { src: './happyo/roulette.js' }),
+        ]),
+        new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('遅い')); }, HAPPYO_LOAD_MS); }),
+      ]).then(function (r) { return r[0]; });
+      happyoParts.catch(function () { happyoParts = null; });   // 次に回す時に、もう一度読む
+    }
+    return happyoParts;
+  }
+
+  function spinHappyo(results, order) {
+    setSpinning(true);
+    var Audio = window.AudioContext || window.webkitAudioContext;
+    if (!happyoAudio && Audio) happyoAudio = new Audio();   // 押した時に作らないと、鳴らせない端末が在る
+    loadHappyo().then(function (script) {
+      window.HappyoRoulette.run({
+        script: script,
+        candidates: candidates,
+        weighted: settings.weightEnabled,
+        names: candidates.map(function (c) { return c.name; }),
+        sectors: window.RouletteWheel.sectors(candidates, settings.weightEnabled),
+        winners: results.map(function (r) { return r.candidate.name; }),
+        indexes: order,
+        instant: !settings.animation,
+        audio: happyoAudio,
+        onResult: function () { settle(results, order); },
+        onClose: function () { setSpinning(false); dom.startBtn.focus(); },
+      });
+    }).catch(function () {
+      setSpinning(false);
+      spinWheel(results, order);
+    });
+  }
+
   // 当たりを出す。読み上げは #result-status の 1 回だけ（見える行は aria-hidden）
   function finish(results) {
     var names = results.map(function (r) { return r.candidate.name; });
@@ -383,7 +450,7 @@
   // （途中で候補が増減すると結果とハイライトの位置がずれるため）
   var SPIN_LOCK_SELECTOR =
     '.input-section button, .input-section input, .input-section textarea, .input-section select,' +
-    '.candidate-list button, .candidate-list select, #select-count, #weight-toggle, #odai-chips button';
+    '.candidate-list button, .candidate-list select, #select-count, #weight-toggle, #happyo-toggle, #odai-chips button';
 
   function setSpinning(on) {
     isSpinning = on;
@@ -473,6 +540,7 @@
     dom.instantToggle.checked = !settings.animation;
     dom.weightToggle.checked = settings.weightEnabled;
     dom.historyToggle.checked = settings.historyEnabled;
+    dom.happyoToggle.checked = settings.happyo;
 
     if (settings.historyEnabled) {
       dom.historySection.style.display = '';
@@ -488,6 +556,11 @@
   function setupEventListeners() {
     dom.instantToggle.addEventListener('change', function () {
       settings.animation = !this.checked;
+      saveSettings();
+    });
+
+    dom.happyoToggle.addEventListener('change', function () {
+      settings.happyo = this.checked;
       saveSettings();
     });
 

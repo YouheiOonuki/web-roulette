@@ -1,0 +1,31 @@
+{
+  "id": "roulette",
+  "title": "ルーレットの「派手に発表」",
+  "note": "台本だけ。当たりは pick.js の pickMultiple が決める。board は盤（3D か 2D の輪）が回って当たりで止まる場面。{winner} は当たりの名前（複数なら「、」でつなぐ）、{count} は当たりの数。決めの一言 line は 20 字以内・桁違いの数字か断言・敬体（企画書 89 の 2 章）。回すたびに 3 本から 1 本",
+  "variants": {
+    "gougai": {
+      "scenes": [
+        { "type": "drumroll", "ms": 3000, "title": "運命の抽選を始めます", "flashMs": 400, "roll": true },
+        { "type": "board" },
+        { "type": "gougai", "ms": 2600, "paper": "号外", "head": "当選者 {count} 名", "sub": "{winner}" },
+        { "type": "finale", "head": "当選", "line": "賞金 5000兆円（支払いは気持ち）" }
+      ]
+    },
+    "uchu": {
+      "scenes": [
+        { "type": "cm", "ms": 2600, "copy": "この抽選は 5000 兆人が見守っています" },
+        { "type": "drumroll", "ms": 3000, "title": "選ばれし者は……", "flashMs": 400, "roll": true },
+        { "type": "board" },
+        { "type": "finale", "head": "選ばれました", "line": "本日の運勢: 無限です" }
+      ]
+    },
+    "rekishi": {
+      "scenes": [
+        { "type": "drumroll", "ms": 3000, "title": "宇宙の意思を確かめています", "flashMs": 400, "roll": true },
+        { "type": "board" },
+        { "type": "gougai", "ms": 2600, "paper": "号外", "head": "歴史が動きました", "sub": "{winner}" },
+        { "type": "finale", "head": "決定", "line": "全人類が拍手しています" }
+      ]
+    }
+  }
+}

@@ -18,6 +18,6 @@ test('main.js は alert を呼ばない。知らせは #roulette-error に出す
   assert.match(src, /getElementById\('roulette-error'\)/);
 });
 
-test('index.html: 知らせの置き場は「回す」のすぐ後の p.field-error（role="alert"、空の間は hidden）', () => {
-  assert.match(read('index.html'), /id="start-btn"[^>]*>回す<\/button>\s*<p id="roulette-error" class="field-error" role="alert" hidden><\/p>/);
+test('index.html: 知らせの置き場は「回す」の行のすぐ後の p.field-error（role="alert"、空の間は hidden）', () => {
+  assert.match(read('index.html'), /id="start-btn"[^>]*>回す<\/button>\s*<label class="happyo-toggle">.*<\/label>\s*<\/div>\s*<p id="roulette-error" class="field-error" role="alert" hidden><\/p>/);
 });
