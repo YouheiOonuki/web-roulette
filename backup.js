@@ -1,5 +1,5 @@
 // ===========================
-// ルーレット / くじ引きアプリ - backup.js
+// あみだくじ - backup.js
 // 保存内容のファイルへの書き出し・読み込み（youheioonuki.github.io の README「ツールを追加するとき」20。決定 D31）
 // DOM や localStorage に触らない純粋関数。tests/backup.test.js から node --test で確かめる
 // ブラウザでは window.Backup、Node（テスト）では module.exports で使う
@@ -10,7 +10,6 @@
 
   // 形式: { tool, version, exportedAt, data }。data はブラウザに保存しているものと同じ形
   var BACKUP_VERSION = 1;
-  var MAX_HISTORY = 10;
 
   /** 書き出すファイル名: <ツール名>-backup-YYYYMMDD.json（日付は端末の時計） */
   function backupFileName(tool, date) {
@@ -48,44 +47,9 @@
     return { ok: true, data: data };
   }
 
-  /** 候補: 名前が空でないものだけ。重みは 1〜3（それ以外は 1） */
-  function normalizeCandidates(list) {
-    if (!Array.isArray(list)) return [];
-    return list
-      .filter(function (c) { return c && typeof c === 'object' && typeof c.name === 'string' && c.name.trim().length > 0; })
-      .map(function (c) {
-        var w = parseInt(c.weight, 10);
-        return { name: c.name.trim(), weight: w >= 1 && w <= 3 ? w : 1 };
-      });
-  }
-
-  /** 設定: base（今の設定）にあるキーで、型が同じ値だけ受け取る */
-  function normalizeSettings(saved, base) {
-    var s = {};
-    for (var key in base) {
-      if (base.hasOwnProperty(key)) s[key] = base[key];
-    }
-    if (!saved || typeof saved !== 'object') return s;
-    for (var k in s) {
-      if (s.hasOwnProperty(k) && saved.hasOwnProperty(k) && typeof saved[k] === typeof s[k]) s[k] = saved[k];
-    }
-    return s;
-  }
-
-  /** 履歴: 文字列の name・time を持つものだけ、最新 10 件 */
-  function normalizeHistory(list) {
-    if (!Array.isArray(list)) return [];
-    return list
-      .filter(function (e) { return e && typeof e === 'object' && typeof e.name === 'string'; })
-      .slice(0, MAX_HISTORY)
-      .map(function (e) {
-        return { name: e.name, count: parseInt(e.count, 10) || 1, time: typeof e.time === 'string' ? e.time : '' };
-      });
-  }
 
   var api = {
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup,
-    normalizeCandidates: normalizeCandidates, normalizeSettings: normalizeSettings, normalizeHistory: normalizeHistory,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Backup = api;

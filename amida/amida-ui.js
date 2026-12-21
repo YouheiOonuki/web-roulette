@@ -7,7 +7,6 @@
   var A = window.Amida, B = window.Backup;
   var KEY = 'web-roulette_amida';          // README「ツールを追加するとき」12: <リポジトリ名>_ で始める
   var TOOL = 'web-roulette';
-  var ROULETTE_KEYS = { candidates: 'roulette_candidates', settings: 'roulette_settings', history: 'roulette_history' };
   // 線の色（白地・黒地のどちらでも見える中くらいの明るさ）
   var COLORS = ['#d9534f', '#2e86de', '#27ae60', '#e67e22', '#8e44ad', '#16a085', '#c2185b', '#b8860b'];
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -329,19 +328,16 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
   });
 
-  // ファイルへの書き出し・読み込み（README「ツールを追加するとき」20。ルーレットの候補も一緒に書き出す）
-  function readRaw(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : undefined; } catch (e) { return undefined; } }
+  // ファイルへの書き出し・読み込み（README「ツールを追加するとき」20）
   $('backup-export').addEventListener('click', function () {
-    // ルーレットの保存があるときだけ一緒に入れる（無いのに空で入れると、ルーレット側で読み込んだとき候補が消える）
     var data = { amida: state };
-    Object.keys(ROULETTE_KEYS).forEach(function (k) { var v = readRaw(ROULETTE_KEYS[k]); if (v !== undefined) data[k] = v; });
     var blob = new Blob([JSON.stringify(B.buildBackup(TOOL, data), null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = B.backupFileName(TOOL);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    $('backup-msg').textContent = data.candidates ? 'ファイルに書き出しました（ルーレットの候補も入っています）。' : 'ファイルに書き出しました。';
+    $('backup-msg').textContent = 'ファイルに書き出しました。';
   });
   $('backup-import').addEventListener('click', function () { $('backup-file').click(); });
   $('backup-file').addEventListener('change', function (e) {

@@ -34,3 +34,7 @@ test('pickMultiple: 重みつきは重みの比で選ぶ（重み 3 の候補が
   for (let i = 0; i < 4000; i++) if (P.pickMultiple(w, 1, true, rand)[0].candidate.name === 'a') a++;
   assert.ok(a > 2800 && a < 3200, String(a));
 });
+
+test('pick.js は seeded・pickMultiple・parseText を出したまま（hade の /hade/roulette/ と tests が同じ URL の pick.js で使う）', () => {
+  for (const f of ['seeded', 'pickMultiple', 'parseText']) assert.equal(typeof P[f], 'function', f);
+});
