@@ -1,47 +1,81 @@
-# あみだくじ・お題の一覧（web-roulette）
+# 無料ルーレット・くじ引き Web アプリ
 
-完全ローカルで動く、あみだくじとお題の一覧の Web ページです。HTML / CSS / JavaScript の静的サイトで、API は使いません。
+完全ローカルで動作する「ルーレット / くじ引き」Web アプリです。
+API を一切使用せず、HTML / CSS / JavaScript の静的サイトとして構築されています。
 
-ルーレットの画面（`/web-roulette/`）とサイコロ・コイントス（`/web-roulette/dice/`）、ルーレットの使い方（`guide.html`）は 2026-12-22 に畳みました（yorozu-plans Q-2225・Q-2232、オーナー可）。転送は `youheioonuki.github.io` の `_redirects`。`/web-roulette/` は残る頁への入口です。抽選の `pick.js` は 5000兆円欲しい館の `/hade/roulette/` が同じ URL で読むので残しています。
+## 機能一覧
 
-## 頁
+### 候補管理
+- **手動入力**: テキストボックスから候補を追加（改行・カンマ・セミコロンで区切り可能）
+- **ファイルアップロード**: `.txt` ファイルから候補を一括読み込み
+- **候補一覧表示**: 削除ボタン付きリスト
+- **プリセット**: 初回アクセス時にデフォルト候補（カレー、ラーメン、寿司、焼肉、パスタ）を自動セット
 
-- **入口** `/web-roulette/`: あみだくじ・お題の一覧へのリンク
-- **あみだくじ** `/web-roulette/amida/`（yorozu-plans の企画書 31、K97）: 名前（空なら人数）と結果（当たり 1〜3 本・順番・自分で書く）から作る。名前を押すと線をたどるアニメーション、全員の結果、A4 縦の印刷（名前と結果を入れる／結果を折って隠す／線だけ）、共有リンク（`#s=`、名前・結果・くじ番号）。2〜20 人
+### ルーレット
+- **複数選択対応**: 10個の候補から5個選ぶなど、選択数を自由に指定可能
+- **演出 ON**: 候補が順番にハイライト → 減速 → 1つずつ確定する「ドキドキ演出」
+- **演出 OFF**: 即時ランダム選択
+
+### その他の機能
+- **シャッフルモード**: 候補をランダムに並び替え
+- **重み付け（ON/OFF）**: 各候補に 1〜3 の重みを設定可能
+- **履歴（ON/OFF）**: 過去10回の結果をローカル保存
+- **キーボード操作**: 入力欄の外で Space / Enter を押すとスタート
+
+### SEO・AdSense対応
+- **SEO最適化**: meta description、Open Graph（共有用画像つき）、Twitter Card、JSON-LD構造化データ（WebApplication + FAQPage）
+- **AdSense審査対応**: 使い方ガイド・FAQ、運営者情報・免責事項、プライバシーポリシー、全ページ共通のナビゲーション、sitemap.xml
+- **広告**: 全ページの `<head>` の AdSense タグによる自動広告。空の広告枠は置かない
+
+### あみだくじ・お題・小道具（2026-09-25 追加。yorozu-plans の企画書 31、K97・K98）
+- **あみだくじ** `/web-roulette/amida/`: 名前（空なら人数）と結果（当たり 1〜3 本・順番・自分で書く）から作る。名前を押すと線をたどるアニメーション、全員の結果、A4 縦の印刷（名前と結果を入れる／結果を折って隠す／線だけ）、共有リンク（`#s=`、名前・結果・くじ番号）。2〜20 人
   - **偏らない作り方**: 先に「だれがどの列に着くか」の並びを n! 通りが同じ確率になるように決め（Fisher–Yates）、その並びを隣どうしの入れ替え（横線）に分けて描く。打ち消し合う 2 本の飾りの横線を足して混ぜる。結果を下のどの列に置くかもくじ。横線をでたらめに引く作り方は、縦 5 本・横 10 本で左はし→左はしが 33.6%（公平なら 20%）に偏る（`amida.js` の `naiveEndProbs` で計算。使い方ページ `amida/guide.html` に書いた数字）
-  - 保存キー `web-roulette_amida`。ファイルへの書き出しは `data.amida` に入る
-- **お題の一覧** `/web-roulette/odai/`（K98）: 山手線ゲーム（小学生／中学生〜）、子ども向けの王様ゲームの命令、やさしい罰ゲーム、川柳・俳句、お絵かき、トークテーマ、サイコロ・コイン・じゃんけん。中身は `odai.js` の 1 か所で、ページの一覧は `node tools/build-odai.cjs` で作り直す（テストが一致を確かめる）。恋愛・体にふれる・診断・占いは載せない（テストで禁止語を確かめる）
+  - 保存キー `web-roulette_amida`。書き出しのファイルはルーレットと同じ形で、`data.amida` に入る（どちらのページでも読み込める）
+- **お題の一覧** `/web-roulette/odai/`: 山手線ゲーム（小学生／中学生〜）、子ども向けの王様ゲームの命令、やさしい罰ゲーム、川柳・俳句、お絵かき、トークテーマ、サイコロ・コイン・じゃんけん。中身は `odai.js` の 1 か所で、ページの一覧は `node tools/build-odai.cjs` で作り直す（テストが一致を確かめる）。ルーレットの「お題を読み込む」と `/web-roulette/#odai=<id>` で候補に入る。恋愛・体にふれる・診断・占いは載せない（テストで禁止語を確かめる）
+- 見た目は `style.css`（yorozu-common v2 の皮。ルーレット・使い方・お題・印刷の着地ページが読む。暗い表示は端末の設定に自動で合わせ、テーマの切り替えは持たない）。あみだくじ（`amida/`）だけが、ROADMAP D399 により 11/9 まで `kit.css` と `screen.js` のまま
 - 印刷のクレジットの着地ページ `print/`（noindex、sitemap に載せない）
-- 見た目: 入口・お題・印刷の着地は `style.css`（yorozu-common v2 の皮）、あみだくじ（`amida/`）は `kit.css` と `screen.js`。暗い表示は端末の設定に自動で合わせる
 - テスト: `node --test tests/*.test.js`（`.github/workflows/test.yml` で push のたびに実行）
 
 ## ファイル構成
 
 ```
 web-roulette/
-├── index.html            # 入口（残る頁へのリンク）
-├── style.css             # 入口・お題・印刷の着地の CSS（yorozu-common v2 の皮 + このサイトの規則）
-├── pick.js               # 抽選（候補の読み取り・種つき乱数・重みつき抽選）。5000兆円欲しい館の /hade/roulette/ が同じ URL で読む
-├── backup.js             # 保存内容のファイルへの書き出し・読み込み（純粋関数。あみだくじが使う）
+├── index.html            # メインHTML（SEOメタタグ・構造化データ含む）
+├── style.css             # スタイルシート（yorozu-common v2 の皮 + このサイトの規則）
+├── main.js               # アプリケーションロジック
+├── pick.js               # 抽選（候補の読み取り・種つき乱数・重みつき抽選）。5000兆円欲しい館の /hade/roulette/ も同じ URL で読む
+├── backup.js             # 候補・設定・履歴のファイルへの書き出し・読み込み（純粋関数）
+├── tests/*.test.js       # backup.js・amida.js・odai.js のテスト（node --test tests/*.test.js）
 ├── amida.js              # あみだくじのロジック（純粋関数）
 ├── amida/                # あみだくじのページ（index.html・amida-ui.js・guide.html）
-├── odai.js               # お題の一覧（tools/build-odai.cjs が odai/ の一覧を作る元）
+├── odai.js               # お題の一覧（ルーレットと odai/ が読む）
 ├── odai/index.html       # お題の一覧ページ（一覧は tools/build-odai.cjs が作る）
 ├── print/index.html      # 印刷物のクレジットの着地ページ（noindex）
-├── kit.css / screen.js   # あみだくじ（amida/）だけが読む CSS・固定バーなどの部品
-├── used.js / reset-storage.js  # 共通の写し（使われた回数・保存した内容を消す）
+├── kit.css / screen.js   # あみだくじ（amida/）だけが読む CSS・固定バーなどの部品（11/9 以降に載せ替える）
 ├── tools/build-odai.cjs  # odai.js から odai/index.html の一覧を作る
-├── tests/*.test.js       # node --test tests/*.test.js
+├── guide.html            # 使い方ガイド・よくある質問
 ├── about.html            # yorozu-craft 共通の運営者情報（../about.html）へ移動する案内ページ
 ├── privacy-policy.html   # yorozu-craft 共通のプライバシーポリシー（../privacy-policy.html）へ移動する案内ページ
-├── favicon.svg / og-image.png
-├── sitemap.xml
-└── README.md
+├── favicon.svg           # ファビコン
+├── og-image.png          # SNS共有用画像（1200x630）
+├── sitemap.xml           # サイトマップ
+├── .gitignore            # 秘密情報・退避コピーの除外設定
+└── README.md             # このファイル
 ```
 
 ## ローカルでの動作確認
 
 ```bash
+# クローン
+git clone https://github.com/YouheiOonuki/web-roulette.git
+cd web-roulette
+
+# ブラウザで開く
+open index.html        # macOS
+start index.html       # Windows
+xdg-open index.html    # Linux
+
+# またはローカルサーバー
 python -m http.server 8000
 ```
 
@@ -64,12 +98,18 @@ GitHub Pages の仕組みにより、Pages を有効にしたリポジトリは�
 
 広告は、全ページの `<head>` に入れた AdSense タグ（`google-adsense-account` のメタタグと `adsbygoogle.js`）による**自動広告**で表示されます。Google が自動で位置を決めるので、空の広告枠は置いていません。
 
+広告の位置を自分で指定したくなった場合は、`index.html` と `guide.html` のフッター内にある次のコメントの位置に、AdSense で作った広告ユニットのコードを入れてください。
+
+```html
+<!-- AD_PLACEHOLDER: 広告の位置を指定する場合はここに AdSense の広告ユニットを入れる（今は全ページの <head> のタグによる自動広告） -->
+```
+
 ## AdSense 審査対策チェックリスト
 
 - [x] プライバシーポリシー・運営者情報・免責事項（yorozu-craft 共通ページ `../privacy-policy.html` / `../about.html`）
 - [ ] お問い合わせ窓口（現在は未設置。審査で求められたら追加）
 - [x] 全ページ共通のナビゲーション
-- [x] 十分なテキストコンテンツ（あみだくじの使い方 + FAQ）
+- [x] 十分なテキストコンテンツ（使い方ガイド + FAQ）
 - [x] sitemap.xml（robots.txt はドメイン直下で管理）
 - [x] 独自ドメイン（yorozu-craft.com）
 
@@ -83,6 +123,13 @@ GitHub Pages の仕組みにより、Pages を有効にしたリポジトリは�
 - [x] ARIA属性（aria-label, aria-live, role）
 - [x] sitemap.xml（robots.txt はドメイン直下で管理）
 - [x] レスポンシブデザイン
+
+## 今後追加予定の機能
+
+- **PWA 対応**: オフライン動作、ホーム画面に追加
+- **効果音**: ON/OFF 切り替え可能な効果音
+- **候補のインポート/エクスポート**: JSON 形式での候補管理
+- **多言語対応**: 英語・中国語など
 
 ## ライセンス
 
