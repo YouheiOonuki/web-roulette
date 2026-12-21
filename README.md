@@ -32,8 +32,7 @@ API を一切使用せず、HTML / CSS / JavaScript の静的サイトとして�
   - **偏らない作り方**: 先に「だれがどの列に着くか」の並びを n! 通りが同じ確率になるように決め（Fisher–Yates）、その並びを隣どうしの入れ替え（横線）に分けて描く。打ち消し合う 2 本の飾りの横線を足して混ぜる。結果を下のどの列に置くかもくじ。横線をでたらめに引く作り方は、縦 5 本・横 10 本で左はし→左はしが 33.6%（公平なら 20%）に偏る（`amida.js` の `naiveEndProbs` で計算。使い方ページ `amida/guide.html` に書いた数字）
   - 保存キー `web-roulette_amida`。書き出しのファイルはルーレットと同じ形で、`data.amida` に入る（どちらのページでも読み込める）
 - **お題の一覧** `/web-roulette/odai/`: 山手線ゲーム（小学生／中学生〜）、子ども向けの王様ゲームの命令、やさしい罰ゲーム、川柳・俳句、お絵かき、トークテーマ、サイコロ・コイン・じゃんけん。中身は `odai.js` の 1 か所で、ページの一覧は `node tools/build-odai.cjs` で作り直す（テストが一致を確かめる）。ルーレットの「お題を読み込む」と `/web-roulette/#odai=<id>` で候補に入る。恋愛・体にふれる・診断・占いは載せない（テストで禁止語を確かめる）
-- **サイコロ・数字** `/web-roulette/dice/`: サイコロ 1〜10 個（合計つき）、コイントス、4 桁・6 桁・1〜100・範囲の数字（重なりなしも）。`crypto.getRandomValues` と、割り切れない端を捨てる引き直しで、どの数も同じ確率（`dice.js`）
-- 見た目は `style.css`（yorozu-common v2 の皮。ルーレット・使い方・お題・サイコロ・印刷の着地ページが読む。暗い表示は端末の設定に自動で合わせ、テーマの切り替えは持たない）。あみだくじ（`amida/`）だけが、ROADMAP D399 により 11/9 まで `kit.css` と `screen.js` のまま
+- 見た目は `style.css`（yorozu-common v2 の皮。ルーレット・使い方・お題・印刷の着地ページが読む。暗い表示は端末の設定に自動で合わせ、テーマの切り替えは持たない）。あみだくじ（`amida/`）だけが、ROADMAP D399 により 11/9 まで `kit.css` と `screen.js` のまま
 - 印刷のクレジットの着地ページ `print/`（noindex、sitemap に載せない）
 - テスト: `node --test tests/*.test.js`（`.github/workflows/test.yml` で push のたびに実行）
 
@@ -46,13 +45,11 @@ web-roulette/
 ├── main.js               # アプリケーションロジック
 ├── pick.js               # 抽選（候補の読み取り・種つき乱数・重みつき抽選）。5000兆円欲しい館の /hade/roulette/ も同じ URL で読む
 ├── backup.js             # 候補・設定・履歴のファイルへの書き出し・読み込み（純粋関数）
-├── tests/*.test.js       # backup.js・amida.js・odai.js・dice.js のテスト（node --test tests/*.test.js）
+├── tests/*.test.js       # backup.js・amida.js・odai.js のテスト（node --test tests/*.test.js）
 ├── amida.js              # あみだくじのロジック（純粋関数）
 ├── amida/                # あみだくじのページ（index.html・amida-ui.js・guide.html）
 ├── odai.js               # お題の一覧（ルーレットと odai/ が読む）
 ├── odai/index.html       # お題の一覧ページ（一覧は tools/build-odai.cjs が作る）
-├── dice.js               # サイコロ・コイン・数字（純粋関数）
-├── dice/index.html       # サイコロ・数字のページ
 ├── print/index.html      # 印刷物のクレジットの着地ページ（noindex）
 ├── kit.css / screen.js   # あみだくじ（amida/）だけが読む CSS・固定バーなどの部品（11/9 以降に載せ替える）
 ├── tools/build-odai.cjs  # odai.js から odai/index.html の一覧を作る
