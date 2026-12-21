@@ -43,7 +43,7 @@ web-roulette/
 ├── index.html            # メインHTML（SEOメタタグ・構造化データ含む）
 ├── style.css             # スタイルシート（yorozu-common v2 の皮 + このサイトの規則）
 ├── main.js               # アプリケーションロジック
-├── pick.js               # 抽選（候補の読み取り・種つき乱数・重みつき抽選）。5000兆円欲しい館の /hade/roulette/ も同じ URL で読む
+├── pick.js               # 抽選（候補の読み取り・種つき乱数・重みつき抽選）
 ├── wheel.js              # 輪（扇形・止まる角度の計算と、SVG を描く所）。色は style.css の --wheel-1〜8
 ├── happyo/               # 「派手に発表」。engine.js（台本を再生する・音）・happyo.css・wordart.js はビンゴも同じ URL で読む
 │                         #   roulette.js・roulette.json（台本 3 本）・board3d.js（3D の盤）はルーレット用。vendor/three は three.js（MIT）

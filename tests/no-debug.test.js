@@ -23,7 +23,7 @@ test('main.js が getElementById で引く id は、全部 index.html に在る'
   for (const id of new Set(ids)) assert.ok(html.includes('id="' + id + '"'), 'index.html に id="' + id + '" が無い');
 });
 
-test('pick.js は seeded を出したまま（hade の tests が同じ URL の pick.js で使う）', () => {
+test('pick.js は seeded を出したまま（tests/pick.test.js が使う）', () => {
   const P = require('../pick.js');
   assert.equal(typeof P.seeded, 'function');
   assert.equal(typeof P.pickMultiple, 'function');
