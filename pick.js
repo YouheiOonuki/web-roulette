@@ -1,6 +1,6 @@
 // ===========================
-// ルーレットの抽選（/web-roulette/ と、5000兆円欲しい館の /hade/roulette/ が同じ URL で読む。写しを持たない: D312・ROADMAP 7.46.1）
-// 乱数の出どころ（0 以上 1 未満を返す関数）を外から受け取る純粋関数。ブラウザでは Math.random、テスト（この repo と hade の tests）では seeded
+// ルーレットの抽選（ふつうの回し方と「派手に発表」が同じ物を使う）
+// 乱数の出どころ（0 以上 1 未満を返す関数）を外から受け取る純粋関数。ブラウザでは Math.random、テスト（tests/）では seeded
 // ブラウザでは window.RoulettePick、Node（テスト）では module.exports で使う
 // ===========================
 (function (root) {
