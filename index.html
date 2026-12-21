@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>無料ルーレット・くじ引きアプリ｜複数選択対応</title>
-  <meta name="description" content="無料のオンラインルーレット・くじ引き。入れた候補から 1 つ、または指定した数をランダムに選びます。重み付け・シャッフル・過去 10 回の履歴つき。登録もインストールもなく、ブラウザで動きます。">
-  <meta name="keywords" content="ルーレット,くじ引き,ランダム選択,抽選,無料,オンライン,複数選択,シャッフル,ランダムピッカー">
+  <meta name="description" content="無料のオンラインルーレット・くじ引き。入れた候補から 1 つ、または指定した数をランダムに選びます。重み付け・お題の一覧・過去 10 回の履歴つき。登録もインストールもなく、ブラウザで動きます。">
+  <meta name="keywords" content="ルーレット,くじ引き,ランダム選択,抽選,無料,オンライン,複数選択,ランダムピッカー">
   <meta name="author" content="yorozu-craft">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/web-roulette/">
 
   <!-- Open Graph -->
   <meta property="og:title" content="無料ルーレット・くじ引きアプリ｜複数選択対応">
-  <meta property="og:description" content="入れた候補から 1 つ、または指定した数をランダムに選ぶ無料のルーレット。重み付け・シャッフルつき。">
+  <meta property="og:description" content="入れた候補から 1 つ、または指定した数をランダムに選ぶ無料のルーレット。重み付け・お題の一覧つき。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/web-roulette/">
   <meta property="og:locale" content="ja_JP">
@@ -24,7 +24,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="無料ルーレット・くじ引きアプリ｜複数選択対応">
-  <meta name="twitter:description" content="入れた候補から 1 つ、または指定した数をランダムに選ぶ無料のルーレット。重み付け・シャッフルつき。">
+  <meta name="twitter:description" content="入れた候補から 1 つ、または指定した数をランダムに選ぶ無料のルーレット。重み付け・お題の一覧つき。">
 
   <!-- テーマカラー -->
   <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
@@ -36,7 +36,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "無料ルーレット・くじ引きアプリ",
-    "description": "無料のオンラインルーレット・くじ引きアプリ。候補を入力してランダムに選択。複数選択、重み付け、シャッフル機能付き。",
+    "description": "無料のオンラインルーレット・くじ引きアプリ。候補を入力してランダムに選択。複数選択、重み付け、お題の一覧付き。",
     "url": "https://yorozu-craft.com/web-roulette/",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "All",
@@ -52,8 +52,7 @@
       "ランダムルーレット",
       "複数候補の同時選択",
       "重み付け抽選",
-      "シャッフル機能",
-      "演出ON/OFF",
+      "お題の一覧",
       "履歴管理"
     ]
   }
@@ -73,35 +72,30 @@
       <h1>無料ルーレット・くじ引きアプリ</h1>
       <p class="subtitle">候補から 1 つ、または指定した数をランダムに選ぶ。登録なし・無料</p>
     </div>
-    <ul class="sibling-links"><li><a href="./amida/">あみだくじ</a></li><li><a href="./odai/">お題の一覧</a></li><li><a href="/hade/roulette/">派手に回す</a></li><li><a href="/nittei-kouho/">日程調整 候補日</a></li><li><a href="/easy-split/">傾斜割り勘・清算</a></li><li><a href="/bingo/">ビンゴ</a></li></ul>
   </header>
 
   <main class="app-main">
 
-    <!-- ① ルーレット表示エリア（最上部） -->
+    <!-- ① 輪・お題・回す（この 3 つを 1 画面に入れる） -->
     <section class="roulette-section" aria-label="ルーレット">
-      <div id="roulette-display" class="roulette-display" role="status" aria-live="polite">
-        <span id="roulette-text" class="roulette-text">？</span>
+      <div class="wheel-area">
+        <p id="wheel-name" class="wheel-name" aria-hidden="true"></p>
+        <div id="wheel" class="wheel" aria-hidden="true"></div>
+        <p id="result-status" class="visually-hidden" role="status"></p>
       </div>
-
-      <div id="result-display" class="result-display hidden" role="alert" aria-live="assertive">
-        <h2 class="result-label">結果</h2>
-        <div id="result-text" class="result-text"></div>
-      </div>
-
-      <div class="roulette-controls">
+      <div class="wheel-side">
+        <div id="odai-chips" class="odai-chips" role="group" aria-label="お題"></div>
+        <button type="button" id="start-btn" class="btn-primary start-btn">回す</button>
+        <p id="roulette-error" class="field-error" role="alert" hidden></p>
         <div class="select-count-group">
           <label for="select-count">選択数:</label>
           <input type="number" id="select-count" min="1" value="1" aria-describedby="select-count-max">
           <span id="select-count-max" class="select-count-max"></span>
         </div>
-        <div class="roulette-buttons">
-          <button id="start-btn" class="btn-primary" aria-label="ルーレットをスタート">▶ スタート</button>
-          <button id="shuffle-btn" class="btn" aria-label="候補をシャッフル">🔀 シャッフル</button>
-        </div>
       </div>
-      <p id="roulette-error" class="field-error" role="alert" hidden></p>
     </section>
+
+    <ul class="sibling-links"><li><a href="./amida/">あみだくじ</a></li><li><a href="./odai/">お題の一覧</a></li><li><a href="/hade/roulette/">派手に回す</a></li><li><a href="/nittei-kouho/">日程調整 候補日</a></li><li><a href="/easy-split/">傾斜割り勘・清算</a></li><li><a href="/bingo/">ビンゴ</a></li></ul>
 
     <!-- ② 候補一覧 -->
     <section class="candidates-section" aria-label="候補一覧">
@@ -127,22 +121,6 @@
           </div>
           <button id="add-btn" class="btn" aria-label="候補を追加">追加</button>
         </div>
-      </div>
-
-      <div class="input-group">
-        <label for="file-upload">ファイルから読み込み (.txt)</label>
-        <div class="file-upload-area">
-          <input type="file" id="file-upload" accept=".txt" aria-label="テキストファイルから候補を読み込み">
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label for="odai-select">お題を読み込む（山手線ゲーム・王様ゲームなど）</label>
-        <div class="input-controls">
-          <select id="odai-select" aria-describedby="odai-hint"></select>
-          <button id="odai-btn" class="btn">読み込む</button>
-        </div>
-        <p class="file-hint" id="odai-hint"><a href="./odai/">お題の一覧</a></p>
       </div>
 
       <div class="input-group input-group-buttons">
@@ -174,9 +152,9 @@
       <h2>設定</h2>
       <div class="settings-grid">
         <div class="setting-item">
-          <label for="animation-toggle">演出</label>
+          <label for="instant-toggle">すぐ結果を出す</label>
           <label class="toggle-switch">
-            <input type="checkbox" id="animation-toggle" checked aria-label="演出のON/OFF">
+            <input type="checkbox" id="instant-toggle">
             <span class="toggle-slider"></span>
           </label>
         </div>
@@ -204,12 +182,12 @@
       <p>入れた候補の中から、ルーレットを回してランダムに1つ、または指定した数だけ選びます。今日のランチ、掃除当番、グループ分け、パーティーのプレゼント抽選、ゲームのお題のように、迷っていることをその場で決めたいときに使います。</p>
       <h3>使い方の要点</h3>
       <ul>
-      <li>「候補を追加」に入れて「追加」を押します。改行・カンマ・セミコロンで区切ると、まとめて足せます。テキストファイル（.txt）からも読み込みます。</li>
-      <li>「選択数」で何個選ぶかを決め、「スタート」を押します。パソコンでは、入力欄の外で Space キーか Enter キーを押しても始まります。</li>
-      <li>設定で演出を OFF にすると、アニメーションなしですぐ結果が出ます。</li>
+      <li>「候補を追加」に入れて「追加」を押します。改行・カンマ・セミコロンで区切ると、まとめて足せます。お題の札を押すと、その一覧が候補に入ります。</li>
+      <li>「選択数」で何個選ぶか（1〜5）を決め、「回す」を押します。パソコンでは、入力欄の外で Space キーか Enter キーを押しても回ります。</li>
+      <li>設定の「すぐ結果を出す」を ON にすると、輪を回さずに結果が出ます。</li>
       </ul>
       <h3>選ばれ方のしくみ</h3>
-      <p>抽選はブラウザの乱数機能で決めます。設定で「重み付け」を ON にすると候補ごとに1〜3の重みを付けられ、重みが大きいほど選ばれやすくなります。「シャッフル」は抽選とは別に候補の並び順をランダムに入れ替えるので、順番決めに向きます。抽選の結果は過去10回分が履歴に残ります。山手線ゲームや川柳などを候補に入れる<a href="./odai/">お題の一覧</a>と、線をたどって決める<a href="./amida/">あみだくじ</a>は別のページです。</p>
+      <p>抽選はブラウザの乱数機能で決めます。設定で「重み付け」を ON にすると候補ごとに1〜3の重みを付けられ、重みが大きいほど扇形が広く、選ばれやすくなります。抽選の結果は過去10回分が履歴に残ります。山手線ゲームや川柳などを候補に入れる<a href="./odai/">お題の一覧</a>と、線をたどって決める<a href="./amida/">あみだくじ</a>は別のページです。</p>
       <h3>注意</h3>
       <p>金銭や重要な権利の分配など、強い公正性が求められる用途では、立会人を置くなど別の方法も併用してください。入力した候補・設定・抽選履歴（最新10件）は、この端末のブラウザ（localStorage、キー roulette_candidates・roulette_settings・roulette_history）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
       <p>使える場面の例は<a href="./guide.html">ルーレットの使い方ガイド</a>に。</p>
@@ -241,6 +219,7 @@
   <script src="./odai.js"></script>
   <script src="./amida.js"></script>
   <script src="./pick.js"></script>
+  <script src="./wheel.js"></script>
   <script src="./reset-storage.js"></script>
   <script src="./main.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
