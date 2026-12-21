@@ -15,6 +15,8 @@ API を一切使用せず、HTML / CSS / JavaScript の静的サイトとして�
 - **1〜5 個を選ぶ**: 2 個目からは、当たった扇形を薄くして、残りで続けて回す（1 回 1.5 秒）
 - **すぐ結果を出す**: 輪を回さずに当たりを針の下に置く（視差効果を減らす設定の端末も同じ）。保存は `settings.animation`（false がこれ）
 
+- **派手に発表**（既定は切。選んだ方を `settings.happyo` に覚える）: `happyo/` の部品で、ため → 盤（WebGL が在れば 3D、無ければ 2D の輪）→ 号外 → 決めの画面。当たりは同じ `pick.js`。部品・three.js・音は、入れて回した時にだけ読む。読めなければ、同じ当たりのまま、ふつうに回る
+
 ### その他の機能
 - **重み付け（ON/OFF）**: 各候補に 1〜3 の重みを設定可能。輪の扇形の広さが重みに比例する
 - **履歴（ON/OFF）**: 過去10回の結果をローカル保存
@@ -43,6 +45,8 @@ web-roulette/
 ├── main.js               # アプリケーションロジック
 ├── pick.js               # 抽選（候補の読み取り・種つき乱数・重みつき抽選）。5000兆円欲しい館の /hade/roulette/ も同じ URL で読む
 ├── wheel.js              # 輪（扇形・止まる角度の計算と、SVG を描く所）。色は style.css の --wheel-1〜8
+├── happyo/               # 「派手に発表」。engine.js（台本を再生する・音）・happyo.css・wordart.js はビンゴも同じ URL で読む
+│                         #   roulette.js・roulette.json（台本 3 本）・board3d.js（3D の盤）はルーレット用。vendor/three は three.js（MIT）
 ├── backup.js             # 候補・設定・履歴のファイルへの書き出し・読み込み（純粋関数）
 ├── tests/*.test.js       # テスト（node --test tests/*.test.js）
 ├── amida.js              # あみだくじのロジック（純粋関数）

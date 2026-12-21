@@ -92,12 +92,12 @@ body { min-height: 100vh; }
 .app-main h2 { margin-bottom: var(--sp-3); }
 
 /* 輪。色は 8 つで、字（--wheel-ink）とはどれも 4.5:1 以上（tests/wheel.test.js）。明るい表示と暗い表示で同じ色 */
-.roulette-section {
+:root {
   --wheel-1: #f0c95a; --wheel-2: #e79a86; --wheel-3: #8fb8dc; --wheel-4: #93c79f;
   --wheel-5: #eaae6e; --wheel-6: #bda9d6; --wheel-7: #f4efe2; --wheel-8: #6fc3d4;
   --wheel-ink: #1d2125;
-  display: grid; gap: var(--sp-3);
 }
+.roulette-section { display: grid; gap: var(--sp-3); }
 .wheel-area, .wheel-side { min-width: 0; }
 .wheel-area { overflow-x: clip; }   /* 斜めに向いた輪の四角の角が、頁の横幅を広げない */
 .wheel-side { display: grid; gap: var(--sp-3); align-content: center; }
@@ -131,8 +131,12 @@ body { min-height: 100vh; }
 .odai-chips .chip { font-size: var(--fs-s); }
 .odai-chips .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .odai-chips .chip[aria-pressed="true"]::before { content: '✓'; margin-right: var(--sp-1); }
-.start-btn.btn-primary { width: 100%; min-height: 56px; font-size: var(--fs-l); }
+.start-row { display: flex; gap: var(--sp-2); }
+.start-btn.btn-primary { flex: 1; min-height: 56px; font-size: var(--fs-l); }
 .start-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.happyo-toggle { display: flex; align-items: center; gap: var(--sp-2); min-height: 56px; padding: 0 var(--sp-3); border: 1px solid var(--input-border); border-radius: var(--radius); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.happyo-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+.happyo-toggle:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .select-count-group { display: flex; align-items: center; gap: var(--sp-2); color: var(--muted); }
 .select-count-group input[type="number"] { width: 5rem; text-align: center; }
 .select-count-max { font-size: var(--fs-s); color: var(--muted); }
