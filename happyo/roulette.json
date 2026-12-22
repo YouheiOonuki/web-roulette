@@ -13,7 +13,6 @@
     },
     "uchu": {
       "scenes": [
-        { "type": "cm", "ms": 2600, "copy": "この抽選は 5000 兆人が見守っています" },
         { "type": "drumroll", "ms": 3000, "title": "選ばれし者は……", "flashMs": 400, "roll": true },
         { "type": "board" },
         { "type": "finale", "head": "選ばれました", "line": "本日の運勢: 無限です" }

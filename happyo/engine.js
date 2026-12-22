@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
 
-  var TYPES = ['drumroll', 'board', 'gougai', 'cm', 'finale'];
+  var TYPES = ['drumroll', 'board', 'gougai', 'finale'];
   var FLASH_MIN_MS = 340;          // 点滅 1 回の周期の下限（1 秒に 3 回まで → 333ms 以上。余裕を持って 340）
   var SCENE_MAX_MS = 6000;         // 1 場面の長さの上限（もったいぶっても待たせすぎない）
   var TOTAL_MAX_MS = 30000;        // 台本全体の上限
@@ -169,13 +169,6 @@
       paper.appendChild(el('p', 'hade-gougai-sub', fill(s.sub, vals)));
       layer.appendChild(paper);
       beep(220, 0.4, 'sawtooth', 0.06);
-    },
-    cm: function (layer, s, vals) {
-      var box = el('div', 'hade-cm');
-      box.appendChild(el('p', 'hade-cm-label', 'CM'));
-      box.appendChild(el('p', 'hade-cm-copy', fill(s.copy, vals)));
-      box.appendChild(el('p', 'hade-cm-after', '結果は CM のあとで'));
-      layer.appendChild(box);
     },
   };
 

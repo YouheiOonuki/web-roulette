@@ -21,20 +21,18 @@ html:has(.hade-dialog[open]) { overflow: hidden; }
 
 /* 盤。針の下の名前を上に出す */
 .hade-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hade-movie { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #2b2f6b, #0b0b1e 70%); }
+.hade-movie canvas { display: block; width: 100%; height: 100%; }
 .hade-pass { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 1.2rem 1rem; font-size: clamp(1.5rem, 6vw, 2.6rem); font-weight: 800; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hade-layer .wheel { width: min(86vw, 60svh, 520px); }
 .hade-layer.is-flat { --accent: #ffe600; --on-accent: #1b1464; --card: #1b1464; --text: #ff1744; }
 
-/* 号外・CM */
+/* 号外 */
 .hade-gougai { background: #f4ecd8; color: #1c1814; padding: 1.4rem; max-width: 30rem; border: 6px double #1c1814; animation: hade-spin 0.9s ease-out 1; }
 @keyframes hade-spin { from { transform: rotate(-540deg) scale(0.1); } to { transform: rotate(0) scale(1); } }
 .hade-gougai-name { font-weight: 800; color: #c00; }
 .hade-gougai-head { font-size: clamp(1.8rem, 7vw, 3rem); font-weight: 900; line-height: 1.4; margin: 0.4rem 0; }
 .hade-gougai-sub { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
-.hade-cm { border: 3px solid #ffd43d; padding: 1.2rem; max-width: 30rem; }
-.hade-cm-label { display: inline-block; background: #ffd43d; color: #000; font-weight: 800; padding: 0 0.5rem; margin: 0 0 0.6rem; }
-.hade-cm-copy { font-size: 1.3rem; font-weight: 700; }
-.hade-cm-after { opacity: 0.8; margin-top: 1rem; }
 
 /* 決めの画面（画面写しで貼る 1 枚） */
 .hade-finale { max-width: 40rem; }

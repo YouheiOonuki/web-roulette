@@ -14,19 +14,19 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const strip = (js) => js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
 const SCRIPT = JSON.parse(read('happyo/roulette.json'));
 const scenes = (v) => SCRIPT.variants[v].scenes;
-const JS = ['happyo/engine.js', 'happyo/wordart.js', 'happyo/roulette.js', 'happyo/board3d.js'];
+const JS = ['happyo/engine.js', 'happyo/wordart.js', 'happyo/roulette.js', 'happyo/board3d.js', 'stage3d.js', 'coin3d.js', 'dice3d.js', 'hand3d.js'];
 
 test('台本: 3 本とも決まりのとおり。盤はための後・号外と決めの前', () => {
   assert.deepEqual(H.validate(SCRIPT).errors, []);
   assert.deepEqual(Object.keys(SCRIPT.variants), ['gougai', 'uchu', 'rekishi']);
   assert.deepEqual(scenes('gougai').map((s) => s.type), ['drumroll', 'board', 'gougai', 'finale']);
-  assert.deepEqual(scenes('uchu').map((s) => s.type), ['cm', 'drumroll', 'board', 'finale']);
+  assert.deepEqual(scenes('uchu').map((s) => s.type), ['drumroll', 'board', 'finale']);
   assert.deepEqual(scenes('rekishi').map((s) => s.type), ['drumroll', 'board', 'gougai', 'finale']);
   assert.deepEqual(Object.values(SCRIPT.variants).map((v) => v.scenes.at(-1).line), ['賞金 5000兆円（支払いは気持ち）', '本日の運勢: 無限です', '全人類が拍手しています']);
 });
 
 test('台本を確かめる関数: 長すぎる・点滅が速い・偽の警告・知らない型を落とす', () => {
-  const bad = { variants: { x: { scenes: [{ type: 'drumroll', ms: 3500, flashMs: 200 }, { type: 'gougai', ms: 100, head: '今すぐクリックしてください' }, { type: 'cm', ms: 100 }, { type: 'cm', ms: 100 }, { type: 'finale', line: 'あ'.repeat(21) }] }, y: { scenes: [{ type: 'fakeError', ms: 100 }] } } };
+  const bad = { variants: { x: { scenes: [{ type: 'drumroll', ms: 3500, flashMs: 200 }, { type: 'gougai', ms: 100, head: '今すぐクリックしてください' }, { type: 'gougai', ms: 100 }, { type: 'gougai', ms: 100 }, { type: 'finale', line: 'あ'.repeat(21) }] }, y: { scenes: [{ type: 'fakeError', ms: 100 }] } } };
   const e = H.validate(bad).errors.join(' / ');
   for (const re of [/場面が多い/, /ためが長い/, /点滅が速い/, /偽の警告/, /決めの一言/, /最後は finale/, /型 fakeError/]) assert.match(e, re);
   assert.ok(H.FLASH_MIN_MS >= 334, '1 秒に 3 回まで');
@@ -105,6 +105,7 @@ test('発表の部品: 抽選を写さない・保存しない・本物の窓や
     assert.doesNotMatch(js, /window\.open|beforeunload|history\.|location\.|requestFullscreen/, f);
     assert.doesNotMatch(js, /pickMultiple|16807/, f);
     assert.doesNotMatch(js, /localStorage|sessionStorage|indexedDB|document\.cookie|innerHTML|insertAdjacentHTML|fetch\(|sendBeacon/, f);
+    for (const m of js.matchAll(/(?:from |import\()(['"])(.*?)\1/g)) assert.match(m[2], /^\.\.?\//, f + ': 外から読まない');
     assert.doesNotMatch(js, /パスワード|ログイン|Cloudflare|Microsoft|Google|Apple|銀行|税務署|※演出です/, f);
   }
 });
