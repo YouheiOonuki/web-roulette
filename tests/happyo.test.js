@@ -14,7 +14,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const strip = (js) => js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
 const SCRIPT = JSON.parse(read('happyo/roulette.json'));
 const scenes = (v) => SCRIPT.variants[v].scenes;
-const JS = ['happyo/engine.js', 'happyo/wordart.js', 'happyo/roulette.js', 'happyo/board3d.js', 'coin3d.js'];
+const JS = ['happyo/engine.js', 'happyo/wordart.js', 'happyo/roulette.js', 'happyo/board3d.js', 'stage3d.js', 'coin3d.js', 'dice3d.js', 'hand3d.js'];
 
 test('台本: 3 本とも決まりのとおり。盤はための後・号外と決めの前', () => {
   assert.deepEqual(H.validate(SCRIPT).errors, []);
@@ -105,6 +105,7 @@ test('発表の部品: 抽選を写さない・保存しない・本物の窓や
     assert.doesNotMatch(js, /window\.open|beforeunload|history\.|location\.|requestFullscreen/, f);
     assert.doesNotMatch(js, /pickMultiple|16807/, f);
     assert.doesNotMatch(js, /localStorage|sessionStorage|indexedDB|document\.cookie|innerHTML|insertAdjacentHTML|fetch\(|sendBeacon/, f);
+    for (const m of js.matchAll(/(?:from |import\()(['"])(.*?)\1/g)) assert.match(m[2], /^\.\.?\//, f + ': 外から読まない');
     assert.doesNotMatch(js, /パスワード|ログイン|Cloudflare|Microsoft|Google|Apple|銀行|税務署|※演出です/, f);
   }
 });

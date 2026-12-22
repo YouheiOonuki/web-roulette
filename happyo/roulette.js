@@ -45,7 +45,7 @@
   var soundSet = false;
 
   /**
-   * 発表する。opt: { script, names（候補）, sectors（wheel.js の扇形）, candidates, weighted, winners（当たりの名前）, indexes（当たりの位置）, coin（コイントスか）,
+   * 発表する。opt: { script, names（候補）, sectors（wheel.js の扇形）, candidates, weighted, winners（当たりの名前）, indexes（当たりの位置）, movie（輪の代わりの映像の部品。無ければ空）,
    *   instant（決めの画面だけ）, audio（押した時に作った AudioContext）, onResult（当たりが出た時に 1 回）, onClose（閉じた時に 1 回） }
    */
   function run(opt) {
@@ -66,7 +66,7 @@
     var variant = keys[Math.floor(Math.random() * keys.length)];
     var script = opt.instant ? finaleOnly(opt.script, variant) : opt.script;
     // 3D の部品は、ための間に読んでおく
-    var load3d = !opt.instant && use3d() ? import(opt.coin ? '../coin3d.js' : './board3d.js') : Promise.reject(new Error('2D'));
+    var load3d = !opt.instant && use3d() ? import(opt.movie ? '../' + opt.movie : './board3d.js') : Promise.reject(new Error('2D'));
     load3d.catch(function () {});
 
     var shown = false;
@@ -108,19 +108,18 @@
     var late = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('遅い')); }, LOAD_MS); });
     Promise.race([load3d, late]).then(function (m) {
       if (over) return;
-      if (opt.coin) { inner = toss(m, layer, opt.indexes[0], H.sfx); inner.done.then(finish); return; }
+      if (opt.movie) { inner = film(m, layer, opt.indexes[0], H.sfx); inner.done.then(finish); return; }
       inner = m.spin(layer, { names: opt.names, sectors: opt.sectors, index: opt.indexes[0], labelMax: W.LABEL_MAX, indexAt: W.indexAt, onPass: onPass, sfx: H.sfx });
       inner.done.then(finish);
     }).catch(flat);
     return { done: done, skip: finish };
   }
 
-  /** コイントスの盤の場面。舞台いっぱいにコインを投げる */
-  function toss(m, layer, side, sfx) {
-    var box = add(layer, 'div', 'hade-coin');
-    var c = m.create(box, function () { sfx.beep(2300, 0.35, 'triangle', 0.08); });
-    sfx.beep(1700, 0.25, 'triangle', 0.06);
-    var done = c.toss(side).then(function () { sfx.fanfare(); return new Promise(function (r) { setTimeout(r, REST_MS); }); }).then(function () { c.dispose(); });
+  /** コイン・サイコロ・じゃんけんの盤の場面。舞台いっぱいに映像を出す */
+  function film(m, layer, index, sfx) {
+    var box = add(layer, 'div', 'hade-movie');
+    var c = m.create(box, function (b) { sfx.beep(b[0], b[1], b[2], b[3]); });
+    var done = c.toss(index).then(function () { sfx.fanfare(); return new Promise(function (r) { setTimeout(r, REST_MS); }); }).then(function () { c.dispose(); });
     return { done: done, skip: c.skip };
   }
 

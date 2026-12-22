@@ -21,8 +21,8 @@ html:has(.hade-dialog[open]) { overflow: hidden; }
 
 /* 盤。針の下の名前を上に出す */
 .hade-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hade-coin { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #2b2f6b, #0b0b1e 70%); }
-.hade-coin canvas { display: block; width: 100%; height: 100%; }
+.hade-movie { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #2b2f6b, #0b0b1e 70%); }
+.hade-movie canvas { display: block; width: 100%; height: 100%; }
 .hade-pass { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 1.2rem 1rem; font-size: clamp(1.5rem, 6vw, 2.6rem); font-weight: 800; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hade-layer .wheel { width: min(86vw, 60svh, 520px); }
 .hade-layer.is-flat { --accent: #ffe600; --on-accent: #1b1464; --card: #1b1464; --text: #ff1744; }

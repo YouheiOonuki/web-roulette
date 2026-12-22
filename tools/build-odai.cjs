@@ -9,7 +9,7 @@ function render() {
     `    <section class="card odai-card" id="${l.id}" aria-labelledby="h-${l.id}">`,
     `      <h2 id="h-${l.id}">${esc(l.title)} <small>${esc(l.who)}・${l.items.length} 個</small></h2>`,
     l.note ? `      <p class="hint">${esc(l.note)}</p>` : '',
-    `      <p class="btn-row no-print"><a class="btn" href="../#odai=${l.id}">${l.id === 'coin' ? 'コインを投げる' : 'ルーレットで回す'}</a></p>`,
+    `      <p class="btn-row no-print"><a class="btn" href="../#odai=${l.id}">${l.movie ? l.movie.link : 'ルーレットで回す'}</a></p>`,
     `      <ol class="odai-list">`,
     ...l.items.map(x => `        <li>${esc(x)}</li>`),
     `      </ol>`,

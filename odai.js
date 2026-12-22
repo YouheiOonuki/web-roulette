@@ -3,6 +3,7 @@
 // 文はすべてこのサイトで書いたもの。家族・学校で使える穏やかな内容だけにする
 //   載せないもの: 恋愛・体にふれる・秘密をばらす・人をからかう・お金や食べ物を無理にとる、診断・占い（yorozu-plans D117）
 //   tests/odai.test.js が、ことばの決まり・重なり・数を確かめる
+// movie: 輪の代わりに 3D の映像で決めるお題。file = 映像の部品、button = 始めるボタンの字、link = お題の一覧のページのリンクの字
 // ブラウザでは window.Odai、Node（テスト）では module.exports で使う
 // ===========================
 (function (root) {
@@ -62,15 +63,17 @@
     },
     {
       id: 'dice', title: 'サイコロ（1〜6）', who: '小道具',
-      note: '1〜6 の目。2 個以上振るときは「選択数」を増やしてください（同じ目は出ません）。',
+      note: '', movie: { file: 'dice3d.js', button: '振る', link: 'サイコロを振る' },
       items: ['1', '2', '3', '4', '5', '6'],
     },
     {
-      id: 'coin', title: 'コイントス（表・裏）', who: '小道具', note: '',
+      id: 'coin', title: 'コイントス（表・裏）', who: '小道具',
+      note: '', movie: { file: 'coin3d.js', button: '投げる', link: 'コインを投げる' },
       items: ['表', '裏'],
     },
     {
-      id: 'janken', title: 'じゃんけん', who: '小道具', note: '',
+      id: 'janken', title: 'じゃんけん', who: '小道具',
+      note: '', movie: { file: 'hand3d.js', button: 'じゃんけん', link: 'じゃんけんをする' },
       items: ['グー', 'チョキ', 'パー'],
     },
   ];

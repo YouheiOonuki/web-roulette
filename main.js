@@ -1,6 +1,6 @@
 // ===========================
 // ルーレット / くじ引きアプリ - main.js
-// 当たりは pick.js が決め、輪（wheel.js）がその扇形で止まる。候補が「表・裏」の時は、輪の代わりに 3D のコイン（coin3d.js）を投げる
+// 当たりは pick.js が決め、輪（wheel.js）がその扇形で止まる。コイン・サイコロ・じゃんけんのお題の時は、輪の代わりに 3D の映像（coin3d.js・dice3d.js・hand3d.js）で出す
 // ===========================
 
 (function () {
@@ -36,7 +36,7 @@
     candidateCount: document.getElementById('candidate-count'),
     wheel: document.getElementById('wheel'),
     wheelName: document.getElementById('wheel-name'),
-    coin: document.getElementById('coin'),
+    movie: document.getElementById('movie'),
     selectCountGroup: document.getElementById('select-count-group'),
     resultStatus: document.getElementById('result-status'),
     odaiChips: document.getElementById('odai-chips'),
@@ -66,8 +66,8 @@
   };
   var isSpinning = false;
   var wheel = window.RouletteWheel.create(dom.wheel);
-  var coin = null;        // 3D のコイン（null = まだ読んでいない・描けない）
-  var coinLoad = null;
+  var movie = null;       // 今の 3D の映像（null = 映像の無いお題・まだ読んでいない・描けない）
+  var movieId = '';       // その映像のお題
 
   // ===========================
   // ローカルストレージ
@@ -232,34 +232,41 @@
     showName(odai ? odai.title : '？', 'is-idle');
     dom.resultStatus.textContent = '';
     clearLocked();
-    showCoin();
+    showMovie();
   }
 
-  // --- コイントス: 候補が「表・裏」の間だけ、輪をコインに替える。3D が描けない端末は輪のまま ---
-  function isCoin() { return sameAs(window.Odai.byId('coin').items); }
+  // --- コイン・サイコロ・じゃんけん: 候補がそのお題のままの間だけ、輪を 3D の映像に替える。3D が描けない端末は輪のまま ---
+  function movieOdai() { return window.Odai.LISTS.filter(function (l) { return l.movie && sameAs(l.items); })[0] || null; }
 
-  function showCoin() {
-    var on = isCoin();
-    if (on && !coinLoad) {
-      dom.coin.hidden = false;   // 大きさが無いと描けない
-      coinLoad = import('./coin3d.js').then(function (m) { coin = m.create(dom.coin); }).catch(function () { coin = null; }).then(showCoin);
+  function showMovie() {
+    var odai = movieOdai(), id = odai ? odai.id : '';
+    if (id !== movieId) {
+      if (movie) movie.dispose();
+      movie = null;
+      movieId = id;
+      if (odai) {
+        import('./' + odai.movie.file).then(function (m) {
+          if (movieId !== id) return;
+          movie = m.create(dom.movie);
+          if (!isSpinning && !dom.resultStatus.textContent) showMovie();   // 輪で決めた後なら、次に始める時に替える
+        }).catch(function () { dom.movie.textContent = ''; });
+      }
     }
-    var ready = on && !!coin;
-    dom.coin.hidden = !ready;
-    dom.wheel.hidden = ready;
-    dom.selectCountGroup.hidden = on;
-    if (on) dom.selectCount.value = 1;
-    dom.startBtn.textContent = ready ? '投げる' : '回す';
+    dom.movie.hidden = !movie;
+    dom.wheel.hidden = !!movie;
+    dom.selectCountGroup.hidden = !!odai;
+    if (odai) dom.selectCount.value = 1;
+    dom.startBtn.textContent = movie ? odai.movie.button : '回す';
   }
 
-  function tossCoin(results, order) {
+  function playMovie(results, order) {
     if (!settings.animation || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       settle(results, order);
       return;
     }
     setSpinning(true);
     showName('？', 'is-idle');
-    coin.toss(order[0]).then(function () {
+    movie.toss(order[0]).then(function () {
       wheel.turnTo(order[0]);
       lock(order[0]);
       setSpinning(false);
@@ -363,13 +370,14 @@
   }
 
   function spin() {
+    showMovie();
     var results = weightedRandomPickMultiple(getSelectCount());
     var order = results.map(function (r) { return r.index; });
     dom.resultStatus.textContent = '';
     clearLocked();
     wheel.mark([], -1);
     if (settings.happyo) spinHappyo(results, order);
-    else if (coin && isCoin()) tossCoin(results, order);
+    else if (movie) playMovie(results, order);
     else spinWheel(results, order);
   }
 
@@ -379,7 +387,7 @@
     order.forEach(lock);
     wheel.turnTo(last);
     wheel.mark(order.slice(0, -1), last);
-    if (coin && isCoin()) coin.rest(last);
+    if (movie) movie.rest(last);
     finish(results);
   }
 
@@ -456,7 +464,7 @@
         winners: results.map(function (r) { return r.candidate.name; }),
         indexes: order,
         instant: !settings.animation,
-        coin: isCoin(),
+        movie: movie ? movieOdai().movie.file : '',
         audio: happyoAudio,
         onResult: function () { settle(results, order); },
         onClose: function () { setSpinning(false); dom.startBtn.focus(); },
