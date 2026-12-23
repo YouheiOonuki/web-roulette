@@ -1,5 +1,5 @@
 // ===========================
-// ルーレットの「派手に発表」（yorozu-plans 企画書 130 の 2.4）。main.js が、派手を入れて回した時にだけ読む
+// ルーレットの「演出つきで発表」（yorozu-plans 企画書 130 の 2.4）。main.js が、派手を入れて回した時にだけ読む
 // 当たりは main.js（pick.js）が決めた物を受け取り、台本（roulette.json）から 1 本選んで engine.js に渡すだけ
 // ブラウザでは window.HappyoRoulette、Node（テスト）では module.exports（画面に触らない関数だけ）
 // ===========================

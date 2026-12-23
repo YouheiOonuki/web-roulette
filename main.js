@@ -19,7 +19,7 @@
   var SPIN_MS = 3000;       // 1 個目に回す時間
   var NEXT_MS = 1500;       // 2 個目からの時間
   var PAUSE_MS = 600;       // 次を回すまでの間
-  var HAPPYO_LOAD_MS = 5000;   // 「派手に発表」の部品を待つ上限。過ぎたら、ふつうに回す
+  var HAPPYO_LOAD_MS = 5000;   // 「演出つきで発表」の部品を待つ上限。過ぎたら、ふつうに回す
   var TOOL = 'web-roulette';
 
   // --- DOM要素 ---
@@ -62,7 +62,7 @@
     animation: true,        // false は「すぐ結果を出す」
     weightEnabled: false,
     historyEnabled: true,
-    happyo: false,          // 派手に発表
+    happyo: false,          // 演出つきで発表
   };
   var isSpinning = false;
   var wheel = window.RouletteWheel.create(dom.wheel);
@@ -332,7 +332,7 @@
       var delBtn = document.createElement('button');
       delBtn.className = 'candidate-delete';
       delBtn.textContent = '✕';
-      delBtn.title = '消す';
+      delBtn.title = '削除';
       delBtn.addEventListener('click', function () { removeCandidate(i); });
       li.appendChild(delBtn);
 
@@ -420,7 +420,7 @@
     })();
   }
 
-  // --- 派手に発表（happyo/）。部品は、入れて回した時にだけ読む。読めなければ、同じ当たりのまま、ふつうに回す ---
+  // --- 演出つきで発表（happyo/）。部品は、入れて回した時にだけ読む。読めなければ、同じ当たりのまま、ふつうに回す ---
   var happyoParts = null, happyoAudio = null;
 
   function loadTag(tag, attrs) {
@@ -692,7 +692,7 @@
         var r = window.Backup.parseBackup(event.target.result, TOOL, []);
         if (!r.ok) { dom.backupMsg.textContent = r.error; return; }
         var hasRoulette = Array.isArray(r.data.candidates), hasAmida = !!(r.data.amida && window.Amida);
-        if (!hasRoulette && !hasAmida) { dom.backupMsg.textContent = 'ファイルの中身が足りないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。'; return; }
+        if (!hasRoulette && !hasAmida) { dom.backupMsg.textContent = 'ファイルの内容が不足しているため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。'; return; }
         // あみだくじのページで書き出したファイルに、ルーレットの候補が入っていないとき: あみだくじの入力だけを戻す
         if (!hasRoulette) {
           if (!confirm('ファイルにはあみだくじの入力だけが入っています。あみだくじの入力を置き換えます。よろしいですか？')) return;

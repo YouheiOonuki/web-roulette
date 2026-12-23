@@ -110,7 +110,7 @@ test('扇形の字と背景は 4.5:1 以上（8 色と、薄くした扇形の�
 });
 
 test('外した物（シャッフル・ファイルの読み込み・箱の版）の字が残っていない', () => {
-  const words = ['シャッフル', 'shuffle', 'file-upload', 'fileUpload', 'テキストファイル', 'スタート', '演出', 'roulette-display', 'roulette-text', 'result-display',
+  const words = ['シャッフル', 'shuffle', 'file-upload', 'fileUpload', 'テキストファイル', 'スタート', '演出 O', '">演出<', 'ルーレット演出', 'roulette-display', 'roulette-text', 'result-display',
     'animation-toggle', 'odai-select', 'odai-btn', 'お題を読み込む', 'pulse-border', '.highlight'];
   for (const f of ['index.html', 'main.js', 'pick.js', 'wheel.js', 'style.css', 'guide.html', 'README.md']) {
     const s = read(f);
