@@ -375,7 +375,7 @@
   // --- 読み込み時 ---
   if (/^#s=/.test(location.hash) && !shared) {
     $('shared-banner').hidden = false;
-    $('shared-msg').textContent = 'リンクを読み取れませんでした。送ってくれた人に、もう一度送ってもらってください。';
+    $('shared-msg').textContent = 'リンクを読み取れませんでした。共有した人に、もう一度リンクをもらってください。';
   }
   if (shared) {
     $('shared-banner').hidden = false;

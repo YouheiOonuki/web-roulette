@@ -88,7 +88,7 @@
         <div id="odai-chips" class="odai-chips" role="group" aria-label="お題"></div>
         <div class="start-row">
           <button type="button" id="start-btn" class="btn-primary start-btn">回す</button>
-          <label class="happyo-toggle"><input type="checkbox" id="happyo-toggle">派手に発表</label>
+          <label class="happyo-toggle"><input type="checkbox" id="happyo-toggle">演出つきで発表</label>
         </div>
         <p id="roulette-error" class="field-error" role="alert" hidden></p>
         <div id="select-count-group" class="select-count-group">
@@ -99,7 +99,7 @@
       </div>
     </section>
 
-    <ul class="sibling-links"><li><a href="./amida/">あみだくじ</a></li><li><a href="./odai/">お題の一覧</a></li><li><a href="/nittei-kouho/">日程調整 候補日</a></li><li><a href="/easy-split/">傾斜割り勘・清算</a></li><li><a href="/bingo/">ビンゴ</a></li></ul>
+    <ul class="sibling-links"><li><a href="./amida/">あみだくじ</a></li><li><a href="./odai/">お題の一覧</a></li><li><a href="/nittei-kouho/">日程調整 候補日</a></li><li><a href="/easy-split/">割り勘（多め・少なめ）・清算</a></li><li><a href="/bingo/">ビンゴ</a></li></ul>
 
     <!-- ② 候補一覧 -->
     <section class="candidates-section" aria-label="候補一覧">
@@ -128,7 +128,7 @@
       </div>
 
       <div class="input-group input-group-buttons">
-        <button id="reset-btn" class="btn" aria-label="候補をすべて消す">候補をすべて消す</button>
+        <button id="reset-btn" class="btn" aria-label="候補をすべて削除">候補をすべて削除</button>
         <button id="preset-btn" class="btn" aria-label="プリセットに戻す（プリセット候補に戻す）">プリセットに戻す</button>
       </div>
 
@@ -137,7 +137,7 @@
         <div class="input-group-buttons">
           <button id="backup-export" class="btn">ファイルに書き出す</button>
           <button id="backup-import" class="btn">ファイルから読み込む</button>
-          <button type="button" class="btn" data-reset-storage="web-roulette_" data-reset-legacy="roulette_candidates roulette_settings roulette_history">保存した内容をすべて消す（初期状態に戻す）</button>
+          <button type="button" class="btn" data-reset-storage="web-roulette_" data-reset-legacy="roulette_candidates roulette_settings roulette_history">保存したデータをすべて削除（初期状態に戻す）</button>
           <input type="file" id="backup-file" accept=".json,application/json" hidden>
         </div>
         <p class="file-hint" id="backup-msg" aria-live="polite"></p>
@@ -148,7 +148,7 @@
     <section id="history-section" class="history-section" aria-label="抽選履歴" style="display:none">
       <h2>履歴 (最新10件)</h2>
       <ul id="history-list" class="history-list" role="list"></ul>
-      <button id="clear-history-btn" class="btn" aria-label="履歴を消す">履歴を消す</button>
+      <button id="clear-history-btn" class="btn" aria-label="履歴を削除">履歴を削除</button>
     </section>
 
     <!-- ⑤ 設定（最下部） -->
@@ -181,7 +181,7 @@
 
     <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
     <details class="about-tool content-section" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+      <summary>使い方・計算のしくみ・注意</summary>
       <h3>ルーレットでできること</h3>
       <p>入れた候補の中から、ルーレットを回してランダムに1つ、または指定した数だけ選びます。今日のランチ、掃除当番、グループ分け、パーティーのプレゼント抽選、ゲームのお題のように、迷っていることをその場で決めたいときに使います。</p>
       <h3>使い方の要点</h3>

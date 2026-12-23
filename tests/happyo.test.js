@@ -1,4 +1,4 @@
-// 「派手に発表」（happyo/。yorozu-plans 企画書 130 の 2.4・4 章・5 章）のテスト: node --test tests/*.test.js
+// 「演出つきで発表」（happyo/。yorozu-plans 企画書 130 の 2.4・4 章・5 章）のテスト: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
