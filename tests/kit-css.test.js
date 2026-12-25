@@ -86,8 +86,8 @@ test('押す所と読む字（.btn・.all-results・label ほか 9 宣言）は 
   assert.deepEqual([...kinds].sort(), ['0.82rem', '1rem', 'var(--fs-m)', 'var(--fs-s)']);
 });
 
-test('道具の説明の折りたたみの見出しは「この道具について」だけ（Q-808・D629）', () => {
-  assert.match(read('amida/index.html'), /<summary>この道具について<\/summary>/);
+test('ツールの説明の折りたたみの見出しは「このツールについて」だけ（Q-808・D629）', () => {
+  assert.match(read('amida/index.html'), /<summary>このツールについて<\/summary>/);
 });
 
 test('320 幅のあみだくじの画面は、札の行より上の縦の余白を 8px（0.5rem）に詰め、あみだくじの画面だけに当てる（Q-808・D629）', () => {
