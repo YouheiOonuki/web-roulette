@@ -73,12 +73,20 @@
   // ローカルストレージ
   // ===========================
 
+  // 保存が使えない設定のブラウザでは、触るだけで例外になる。読めない時は無い物として始め、書けない時はそのまま続ける
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* 保存できなくても使える */ }
+  }
+
   function saveCandidates() {
-    localStorage.setItem(STORAGE_KEYS.candidates, JSON.stringify(candidates));
+    writeStore(STORAGE_KEYS.candidates, candidates);
   }
 
   function loadCandidates() {
-    var data = localStorage.getItem(STORAGE_KEYS.candidates);
+    var data = readStore(STORAGE_KEYS.candidates);
     if (data) {
       try {
         candidates = JSON.parse(data);
@@ -90,11 +98,11 @@
   }
 
   function saveSettings() {
-    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+    writeStore(STORAGE_KEYS.settings, settings);
   }
 
   function loadSettings() {
-    var data = localStorage.getItem(STORAGE_KEYS.settings);
+    var data = readStore(STORAGE_KEYS.settings);
     if (data) {
       try {
         var saved = JSON.parse(data);
@@ -106,11 +114,11 @@
   }
 
   function saveHistory() {
-    localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(history));
+    writeStore(STORAGE_KEYS.history, history);
   }
 
   function loadHistory() {
-    var data = localStorage.getItem(STORAGE_KEYS.history);
+    var data = readStore(STORAGE_KEYS.history);
     if (data) {
       try { history = JSON.parse(data); } catch (e) { history = []; }
     }
