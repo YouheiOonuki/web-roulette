@@ -275,8 +275,8 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
 /* リンクだけを並べた行（目次・ほかの道具へ）は、リンクを 44px の高さにする */
 .small.center a, nav.card .small a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-1); }
 nav.card .small a { margin-block: var(--sp-1); }   /* 目次が折れたとき、上下の行のリンクの間 8px（Q-418） */
-.odai-list { columns: 2 8rem; column-gap: var(--sp-6); padding-left: 1.6rem; line-height: 1.5; }
-.odai-list li { break-inside: avoid; padding: var(--sp-1) 0; }
+.odai-list { columns: 2 8rem; column-gap: var(--sp-6); line-height: 1.5; }
+.odai-list li { break-inside: avoid; margin-left: 1.6rem; padding: var(--sp-1) 0; }
 .odai-card h2 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
 .odai-card h2 small { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
 
