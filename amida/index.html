@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -41,8 +41,21 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="../kit.css">
+  <link rel="stylesheet" href="../skin-v3.css">
+  <link rel="stylesheet" href="../sheet-v3.css">
 </head>
 <body class="page-amida">
+
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="ツールの候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべてのツールを見る</a></p>
+    </div>
+  </header>
 
   <nav class="sibling-nav" aria-label="このツールのページ">
     <a href="../">ルーレット</a>
@@ -50,12 +63,12 @@
     <a href="../odai/">お題</a>
   </nav>
 
-  <header class="app-header">
-    <h1>あみだくじを作る</h1>
-    <p class="subtitle">名前と結果を入れると、偏りのないあみだくじができます。<br>入力は外部に送信しません。</p>
-  </header>
+  <main class="v3-sheet">
 
-  <main class="app-main">
+    <div class="v3-out">
+      <h1>あみだくじを作る</h1>
+      <p>名前と結果を入れると、偏りのないあみだくじができます。<br>入力は外部に送信しません。</p>
+    </div>
 
     <div id="shared-banner" class="card notice" hidden>
       <h2 id="shared-msg">共有されたあみだくじ</h2>
@@ -104,7 +117,7 @@
       <div id="result-main" aria-live="polite">
         <ul id="all-results" class="all-results"></ul>
       </div>
-      <p class="small"><span id="seed-label"></span> ・ <a href="./guide.html#fair">偏らない作り方</a> ・ <a href="../../print-help.html">スマホで印刷するには →</a></p>
+      <p class="small"><span id="seed-label"></span> ・ <a href="./guide.html#fair">偏らない作り方</a> ・ <a href="../../print-help.html">スマホで印刷するには</a></p>
     </section>
 
     <div class="opts" id="opts">
@@ -178,11 +191,11 @@
     </details>
     <!-- /about-tool -->
 
-    <p class="small center"><a href="./guide.html">使い方・偏らない作り方・よくある質問</a></p>
+    <p class="small"><a href="./guide.html">使い方・偏らない作り方・よくある質問</a></p>
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/atsumari/">イベント・幹事</a></li><!-- yorozu-foot:end -->
@@ -204,6 +217,7 @@
   <script src="../screen.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./amida-ui.js"></script>
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

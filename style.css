@@ -78,7 +78,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* ルーレット・くじ引き、お題・案内のページ — yorozu-common v2 の皮に載せる。色・字・角・線はトークン（--bg / --card / --text / --muted / --accent / --border / --radius / --sp-* / --fs-*）だけ。
    暗い表示は端末の設定に自動で合わせる（トークンの差し替えは皮が持つ。手動の切り替えは持たない）。
-   あみだくじ（/amida/）は kit.css のまま（ROADMAP D399 で 11/9 まで触らない）。このファイルは /・guide・/odai/・/print/ が読む */
+   /・guide・/odai/ は後ろに skin-v3.css（/ は sheet-v3.css も）を読む。あみだくじ（/amida/）は kit.css。/print/ はこのファイルだけ */
 body { min-height: 100vh; }
 
 /* ヘッダー */
@@ -89,7 +89,6 @@ body { min-height: 100vh; }
 /* レイアウト */
 .app-main { max-width: 700px; margin: 0 auto; padding: var(--sp-4); }
 .app-main section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-4); margin-bottom: var(--sp-4); }
-.app-main h2 { margin-bottom: var(--sp-3); }
 
 /* 輪。色は 8 つで、字（--wheel-ink）とはどれも 4.5:1 以上（tests/wheel.test.js）。明るい表示と暗い表示で同じ色 */
 :root {
@@ -129,7 +128,7 @@ body { min-height: 100vh; }
 .wheel-needle { fill: var(--text); stroke: var(--card); stroke-width: 2.5; stroke-linejoin: round; transform-origin: 0 -106px; }
 
 /* お題の札: 狭い画面は 2 段を横に送る */
-.odai-chips { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: max-content; gap: var(--sp-2); overflow-x: auto; margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-1) var(--sp-4); }
+.odai-chips { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: max-content; gap: var(--sp-2); overflow-x: auto; margin: 0 calc(-1 * var(--gut)); padding: var(--sp-1) var(--gut); }
 .odai-chips .chip { font-size: var(--fs-s); }
 .odai-chips .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .odai-chips .chip[aria-pressed="true"]::before { content: '✓'; margin-right: var(--sp-1); }
@@ -142,11 +141,10 @@ body { min-height: 100vh; }
 .select-count-group { display: flex; align-items: center; gap: var(--sp-2); color: var(--muted); }
 .select-count-group input[type="number"] { width: 5rem; text-align: center; }
 .select-count-max { font-size: var(--fs-s); color: var(--muted); }
-.roulette-section + .sibling-links { margin: 0 0 var(--sp-4); }
+html .v3-sheet > .card.roulette-section { padding-top: 0; }   /* 狭い幅で「回す」までを 1 画面に入れる */
 
 /* PC: 左に輪、右にお題と「回す」。1 画面に入れる */
 @media (min-width: 900px) {
-  .app-main:has(.roulette-section) { max-width: 960px; }
   .roulette-section { grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
   .wheel, .movie { width: min(100%, 400px, 56svh); }
   .odai-chips { display: flex; flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
@@ -159,6 +157,8 @@ body { min-height: 100vh; }
 /* 当たった候補 */
 .candidate-item.locked { background: var(--ok); color: var(--on-accent); }
 .candidate-item.locked .candidate-name::before { content: '✓ '; }
+.weight-enabled .locked .candidate-weight { color: inherit; }
+.locked .candidate-weight select { color: var(--text); }
 .candidate-item.locked .candidate-delete { color: inherit; opacity: 0.6; }
 .candidate-info { display: flex; align-items: center; gap: var(--sp-2); flex: 1; }
 .candidate-weight { display: none; }
@@ -203,61 +203,23 @@ a.btn, a.btn-primary { text-decoration: none; text-align: center; }
 .toggle-switch input:checked + .toggle-slider { background: var(--accent); }
 .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
 
-/* ナビゲーション */
-.site-nav { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-1) var(--sp-4); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: var(--sp-2); }
-.nav-brand { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 800; text-decoration: none; }
-.nav-links { list-style: none; display: flex; gap: var(--sp-2) var(--sp-4); flex-wrap: wrap; }
-.nav-links a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); color: var(--muted); text-decoration: none; }
-.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--accent); }
-
-/* コンテンツセクション（使い方・FAQ） */
-.content-section h2 { margin-top: var(--sp-2); }
-.content-section h3 { margin: var(--sp-4) 0 var(--sp-1); }
-.content-section p { margin-bottom: var(--sp-2); }
-.content-section ul { padding-left: 1.2rem; margin-bottom: var(--sp-2); }
-.content-section li { margin-bottom: var(--sp-1); }
-.content-section details { margin: var(--sp-1) 0 var(--sp-2); }
-.content-section details[open] > summary { margin-bottom: var(--sp-1); }
-/* 使い方ステップ */
-.guide-content { margin-bottom: var(--sp-4); }
-.guide-step { margin-bottom: var(--sp-3); padding-left: var(--sp-2); border-left: 3px solid var(--accent); }
-/* 使用例リスト */
-.use-cases { list-style: none; padding-left: 0; }
-.use-cases li { padding: var(--sp-1) 0; }
-.use-cases li::before { content: '▸ '; color: var(--accent); }
-/* FAQ */
-.faq-list { margin-top: var(--sp-2); }
-.faq-list dt { font-weight: 700; margin-top: var(--sp-3); padding: var(--sp-1) 0; }
-.faq-list dt::before { content: 'Q. '; color: var(--accent); }
-.faq-list dd { color: var(--muted); margin-left: 0; padding: var(--sp-1) 0 var(--sp-2) 1.2rem; border-bottom: 1px solid var(--border); }
-/* 法的ページ */
-.legal-page { padding-top: var(--sp-6); }
-.legal-page h1 { margin-bottom: var(--sp-1); }
-.legal-page h2 { margin-top: var(--sp-6); }
-.legal-page h3 { margin-top: var(--sp-4); }
+/* 使い方のよくある質問 */
+.faq dt { font-weight: 700; margin-top: var(--sp-3); padding: var(--sp-1) 0; }
+.faq dt::before { content: 'Q. '; }
+.faq dd { border-bottom: 1px solid var(--border); }
 
 /* フッター */
 .app-footer { text-align: center; padding: var(--sp-4); color: var(--muted); font-size: var(--fs-s); border-top: 1px solid var(--border); margin-top: var(--sp-2); }
 .footer-nav ul { list-style: none; display: flex; justify-content: center; gap: var(--sp-2) var(--sp-4); flex-wrap: wrap; margin-bottom: var(--sp-2); }
 .footer-nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); text-decoration: none; }
 .footer-nav a:hover, .footer-nav a[aria-current="page"] { color: var(--accent); }
-.copyright { margin-top: var(--sp-1); }
 
 /* ほかのページ（あみだくじ・お題）へのリンク。区切りは字（・）でなく間隔で、折れても行が区切りから始まらない */
-.sibling-links { list-style: none; padding: 0; margin: var(--sp-3) var(--sp-4) 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-4); }
-.sibling-links a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-1); }
-.sibling-nav { max-width: 680px; margin: var(--sp-2) auto 0; padding: 0 var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
-.sibling-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); }   /* 押す所は 44px 四方・間 8px 以上（Q-418。あみだと同じ） */
+.sibling-links { list-style: none; padding: 0; margin: 0 0 var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.sibling-links a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.sibling-nav { padding: 0 var(--gut); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.sibling-nav a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }   /* 押す所は 44px 四方・間 8px 以上（Q-418。あみだと同じ） */
 .sibling-nav a[aria-current="page"] { color: var(--text); font-weight: 700; text-decoration: none; }
-
-/* この道具について（画面の後ろの折りたたみ。使い方ページの要約。AdSense 審査 2026-10-04）。h3・p・li は .content-section の書式 */
-details.about-tool { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 var(--sp-4); margin-bottom: var(--sp-4); }
-details.about-tool[open] { padding-bottom: var(--sp-4); }
-details.about-tool > summary { white-space: normal; }   /* 長い summary を折り返す */
-details.about-tool[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: var(--sp-2); }
-details.about-tool h3 { margin: var(--sp-3) 0 var(--sp-1); }
-details.about-tool p, details.about-tool li { line-height: 1.75; margin-bottom: var(--sp-1); }
-details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2); }
 
 /* お題（/odai/）・印刷した紙から来た方（/print/） */
 .field { margin-bottom: var(--sp-4); }
@@ -271,20 +233,17 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
 .check input { width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--accent); }
 .hint, .small { font-size: var(--fs-s); color: var(--muted); }
 .small { margin-top: var(--sp-2); }
-.center { text-align: center; }
 /* リンクだけを並べた行（目次・ほかの道具へ）は、リンクを 44px の高さにする */
-.small.center a, nav.card .small a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-1); }
+nav.card .small a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-1); }
 nav.card .small a { margin-block: var(--sp-1); }   /* 目次が折れたとき、上下の行のリンクの間 8px（Q-418） */
 .odai-list { columns: 2 8rem; column-gap: var(--sp-6); line-height: 1.5; }
-.odai-list li { break-inside: avoid; margin-left: 1.6rem; padding: var(--sp-1) 0; }
+.v3-read .odai-list li { break-inside: avoid; margin: 0 0 0 2.1rem; padding: var(--sp-1) 0; }
 .odai-card h2 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
 .odai-card h2 small { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
 
 /* レスポンシブ */
 @media (max-width: 600px) {
   .settings-grid { grid-template-columns: repeat(2, 1fr); }
-  .site-nav { flex-direction: column; align-items: flex-start; }
-  .nav-links { gap: var(--sp-2) var(--sp-3); }
 }
 
 /* 印刷（お題の一覧を紙に） */

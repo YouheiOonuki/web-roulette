@@ -43,6 +43,8 @@ API を一切使用せず、HTML / CSS / JavaScript の静的サイトとして�
 web-roulette/
 ├── index.html            # メインHTML（SEOメタタグ・構造化データ含む）
 ├── style.css             # スタイルシート（yorozu-common v2 の皮 + このサイトの規則）
+├── skin-v3.css・screen-v3.js  # 見た目 v3 の皮と、頭の探す窓（正本は youheioonuki.github.io の tools/common/v3。手で直さない）
+├── sheet-v3.css          # v3 の皮の上に置く、ツールの画面の形（ルーレット・あみだくじ）
 ├── main.js               # アプリケーションロジック
 ├── pick.js               # 抽選（候補の読み取り・種つき乱数・重みつき抽選）
 ├── wheel.js              # 輪（扇形・止まる角度の計算と、SVG を描く所）。色は style.css の --wheel-1〜8

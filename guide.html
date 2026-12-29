@@ -60,51 +60,52 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 </head>
 <body>
 
-  <nav class="site-nav" aria-label="メインナビゲーション">
-    <a href="./" class="nav-brand">ルーレットアプリ</a>
-    <ul class="nav-links">
-      <li><a href="./">ホーム</a></li>
-      <li><a href="./guide.html" aria-current="page">使い方</a></li>
-      <li><a href="./guide.html#faq">よくある質問</a></li>
-      <li><a href="../about.html">運営者情報</a></li>
-      <li><a href="../privacy-policy.html">プライバシーポリシー</a></li>
-    </ul>
-  </nav>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="ツールの候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべてのツールを見る</a></p>
+    </div>
+  </header>
 
-  <main class="app-main legal-page">
+  <main class="v3-read">
 
-    <article class="content-section">
-      <h1>ルーレット・くじ引きの使い方とよくある質問</h1>
+    <h1>ルーレット・くじ引きの使い方とよくある質問</h1>
+    <p class="card"><a href="./">ルーレットアプリ</a></p>
+    <p class="subtitle"><a href="#faq">よくある質問</a></p>
 
-      <div class="guide-content">
-        <div class="guide-step">
-          <h2>1. 候補を入力する</h2>
-          <p>テキストボックスに候補を入力して「追加」ボタンを押します。改行・カンマ・セミコロンで区切ると、複数の候補を一度に追加します。</p>
-          <details>
-            <summary>くわしく</summary>
-            <p>初回アクセス時には「カレー」「ラーメン」「寿司」「焼肉」「パスタ」のプリセット候補が自動で入っています。</p>
-          </details>
-        </div>
+    <section class="card">
+      <h2>1. 候補を入力する</h2>
+      <p>テキストボックスに候補を入力して「追加」ボタンを押します。改行・カンマ・セミコロンで区切ると、複数の候補を一度に追加します。</p>
+      <details>
+        <summary>くわしく</summary>
+        <p>初回アクセス時には「カレー」「ラーメン」「寿司」「焼肉」「パスタ」のプリセット候補が自動で入っています。</p>
+      </details>
+    </section>
 
-        <div class="guide-step">
-          <h2>2. 選択数を決める</h2>
-          <p>「選択数」で何個選ぶか（1〜5）を指定します。例えば10個の候補から3個を選びたい場合は「3」と入力します。</p>
-        </div>
+    <section class="card">
+      <h2>2. 選択数を決める</h2>
+      <p>「選択数」で何個選ぶか（1〜5）を指定します。例えば10個の候補から3個を選びたい場合は「3」と入力します。</p>
+    </section>
 
-        <div class="guide-step">
-          <h2>3. 「回す」を押す</h2>
-          <p>輪が回り、3 秒で止まります。針の下の候補が当たりです。設定の「すぐ結果を出す」をONにすると、輪を回さずに結果が出ます。</p>
-          <details>
-            <summary>くわしく</summary>
-            <p>2個以上を選ぶときは、当たった扇形が薄くなり、残りの候補で続けて回ります。候補が13件以上のときは扇形に名前を書かず、針の下の名前を輪の上に出します。</p>
-            <p>パソコンでは、入力欄の外で <kbd>Space</kbd> キーまたは <kbd>Enter</kbd> キーを押しても回ります。</p>
-          </details>
-        </div>
-      </div>
+    <section class="card">
+      <h2>3. 「回す」を押す</h2>
+      <p>輪が回り、3 秒で止まります。針の下の候補が当たりです。設定の「すぐ結果を出す」をONにすると、輪を回さずに結果が出ます。</p>
+      <details>
+        <summary>くわしく</summary>
+        <p>2個以上を選ぶときは、当たった扇形が薄くなり、残りの候補で続けて回ります。候補が13件以上のときは扇形に名前を書かず、針の下の名前を輪の上に出します。</p>
+        <p>パソコンでは、入力欄の外で <kbd>Space</kbd> キーまたは <kbd>Enter</kbd> キーを押しても回ります。</p>
+      </details>
+    </section>
 
+    <section class="card">
       <h2>ほかの機能</h2>
       <ul>
         <li><strong>重み付け</strong> — 各候補に1〜3の重みを設定します。重みが大きいほど選ばれやすくなります</li>
@@ -125,7 +126,7 @@
         <p>過去10回の抽選結果を自動で保存します。設定で ON/OFF を切り替えます。</p>
 
         <h3>こんな場面で使えます</h3>
-        <ul class="use-cases">
+        <ul>
           <li><strong>ランチ決め</strong> — 今日のお昼ごはんを迷ったときに</li>
           <li><strong>グループ分け</strong> — チームやグループをランダムに振り分け</li>
           <li><strong>当番決め</strong> — 掃除当番や順番をランダムに決定</li>
@@ -134,11 +135,11 @@
           <li><strong>お題決め</strong> — ゲームやお絵描きのお題をランダム選出</li>
         </ul>
       </details>
-    </article>
+    </section>
 
-    <article id="faq" class="content-section">
+    <article id="faq" class="card">
       <h2>よくある質問</h2>
-      <dl class="faq-list">
+      <dl class="faq">
         <dt>複数の候補を同時に選べますか？</dt>
         <dd>はい、「選択数」を変更すると、複数の候補を一度に選びます。例えば10個の候補から5個を選べます。</dd>
 
@@ -150,7 +151,7 @@
       </dl>
     </article>
 
-    <article id="notes" class="content-section">
+    <article id="notes" class="card">
       <h2>ご利用上の注意・データの扱い</h2>
       <ul>
         <li>抽選結果はブラウザの乱数機能で決めています。金銭や重要な権利の分配など、強い公正性が求められる用途では、立会人を置くなど別の方法も併用してください。</li>
@@ -170,7 +171,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -181,11 +182,12 @@
         <li><a href="../privacy-policy.html">プライバシーポリシー</a></li>
       </ul>
     </nav>
-    <p class="copyright">&copy; 2026 yorozu-craft. All rights reserved.</p>
+    <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
 
     <!-- AD_PLACEHOLDER: 広告の位置を指定する場合はここに AdSense の広告ユニットを入れる（今は全ページの <head> のタグによる自動広告） -->
   </footer>
 
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
