@@ -25,9 +25,9 @@
   .v3-sheet > .v3-out { padding-block: 28px 30px; margin-bottom: 16px; }
   .v3-sheet h1 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.22; letter-spacing: -0.02em; }
   .v3-sheet > .v3-out p { font-size: 18px; margin-top: var(--sp-2); }
-  html .v3-sheet .card:not(.is-full) { padding-left: var(--side); position: relative; }
-  html .v3-sheet > .card:not(.is-full) > :is(h2, legend) { position: absolute; left: 0; width: calc(var(--side) - 48px); font-size: 26px; }
-  .v3-sheet .card:not(.is-full) > :not(h2, legend, summary) { max-width: 840px; }
+  html .v3-sheet .card:not(.is-span) { padding-left: var(--side); position: relative; }
+  html .v3-sheet > .card:not(.is-span) > :is(h2, legend) { position: absolute; left: 0; width: calc(var(--side) - 48px); font-size: 26px; }
+  .v3-sheet .card:not(.is-span) > :not(h2, legend, summary) { max-width: 840px; }
   html .v3-sheet details.card > summary { margin-left: calc(-1 * var(--side)); }
 }
 /* 墨の面が、暗い表示の地に溶けない色 */
