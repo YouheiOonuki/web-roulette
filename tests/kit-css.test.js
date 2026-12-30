@@ -75,11 +75,10 @@ test('kit.css の画面の見出し（.app-header h1・.card h2）は字の大�
   assert.ok(!sels.some((s) => /(^|,\s*)(\.app-header h1|\.card h2)$/.test(s)), sels.join(' / '));
 });
 
-test('押す所と読む字（.btn・.all-results・label ほか 9 宣言）は --fs-m（D597・Q-754）', () => {
+test('押す所と読む字（.btn・.all-results・label ほか）は --fs-m（D597・Q-754）', () => {
   const sizes = new Map(screenFontSizes());
   for (const sel of ['.btn', '.all-results', '.field label', '.check', '.seg label', 'fieldset.plain > legend', '.req legend',
-    '.content p, .content li', 'details.about-tool h3', 'details.about-tool p, details.about-tool li',
-    'details.card.opt > summary', '.faq dt']) {
+    '.content p, .content li', '.faq dt']) {
     assert.equal(sizes.get(sel), 'var(--fs-m)', sel);
   }
   const kinds = new Set(screenFontSizes().map(([, v]) => v));

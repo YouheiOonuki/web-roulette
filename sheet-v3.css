@@ -1,0 +1,34 @@
+/* v3 の皮（skin-v3.css）の上に置く、ツールの画面の形（main.v3-sheet。yorozu-plans D2215 の 6・Q-2778: 並びは変えず、色・字・面だけ。席替えの画面と同じ形）
+   題は墨の面、節は箱で囲まず 1px の線で区切る。961px 以上は、左に節の見出し、右に中身 */
+@media screen {
+  .v3-sheet { padding: 0 var(--gut) 40px; }
+  .v3-sheet > .v3-out { margin: 0 calc(-1 * var(--gut)); padding: 14px var(--gut) 18px; }
+  .v3-sheet h1 { font-size: 19px; line-height: 1.45; }
+  .v3-sheet > .v3-out p { font-size: 15px; max-width: 46em; }
+  html .v3-sheet .card { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; margin: 0; padding: var(--sp-6) 0; }
+  html .v3-sheet > .v3-out + .card, html .v3-sheet > .v3-out + [hidden] + .card { border-top: 0; }
+  html .v3-sheet .card > :is(h2, legend) { font-size: 22px; color: inherit; border: 0; padding: 0; margin-bottom: var(--sp-3); }
+  html .v3-sheet details.card { padding-block: 0; }
+  html .v3-sheet details.card[open] { padding-bottom: var(--sp-6); }
+  html .v3-sheet details.card > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); min-height: 60px; margin: 0; padding: 10px 36px 10px 0; border: 0; position: relative; color: inherit; font-size: 18px; line-height: 1.45; list-style: none; }
+  .v3-sheet details.card > summary::-webkit-details-marker { display: none; }
+  html .v3-sheet details.card > summary::before { content: none; }
+  .v3-sheet details.card > summary::after { content: "＋" / ""; position: absolute; right: 0; top: 50%; translate: 0 -50%; font-weight: 700; }
+  .v3-sheet details.card[open] > summary::after { content: "−" / ""; }
+  html .v3-sheet .about-tool h3 { font-size: 18px; margin: 20px 0 6px; }
+  html .v3-sheet .about-tool h3:first-of-type { margin-top: 0; }
+  html .v3-sheet .about-tool :is(p, li) { font-size: 1em; line-height: var(--lh-body); max-width: 40em; }
+  html .v3-sheet .about-tool ul { padding-left: 1.3em; margin: 6px 0 12px; }
+}
+@media screen and (min-width: 961px) {
+  .v3-sheet { --side: clamp(240px, 27vw, 420px); }
+  .v3-sheet > .v3-out { padding-block: 28px 30px; margin-bottom: 16px; }
+  .v3-sheet h1 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.22; letter-spacing: -0.02em; }
+  .v3-sheet > .v3-out p { font-size: 18px; margin-top: var(--sp-2); }
+  html .v3-sheet .card:not(.is-span) { padding-left: var(--side); position: relative; }
+  html .v3-sheet > .card:not(.is-span) > :is(h2, legend) { position: absolute; left: 0; width: calc(var(--side) - 48px); font-size: 26px; }
+  .v3-sheet .card:not(.is-span) > :not(h2, legend, summary) { max-width: 840px; }
+  html .v3-sheet details.card > summary { margin-left: calc(-1 * var(--side)); }
+}
+/* 墨の面が、暗い表示の地に溶けない色 */
+@media screen and (prefers-color-scheme: dark) { html:has(.v3-sheet) { --field: #323d45; } }

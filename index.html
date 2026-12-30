@@ -27,7 +27,7 @@
   <meta name="twitter:description" content="入れた候補から 1 つ、または指定した数をランダムに選ぶ無料のルーレット。重み付け・お題の一覧つき。">
 
   <!-- テーマカラー -->
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <!-- 構造化データ (JSON-LD) -->
@@ -64,20 +64,31 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
+  <link rel="stylesheet" href="./sheet-v3.css">
 </head>
 <body>
 
-  <header>
-    <div class="app-header">
-      <h1>無料ルーレット・くじ引きアプリ</h1>
-      <p class="subtitle">候補から 1 つ、または指定した数をランダムに選ぶ。登録なし・無料</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="ツールの候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべてのツールを見る</a></p>
     </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-sheet">
+
+    <div class="v3-out">
+      <h1>無料ルーレット・くじ引きアプリ</h1>
+      <p>候補から 1 つ、または指定した数をランダムに選ぶ。登録なし・無料</p>
+    </div>
 
     <!-- ① 輪・お題・回す（この 3 つを 1 画面に入れる） -->
-    <section class="roulette-section" aria-label="ルーレット">
+    <section class="card is-span roulette-section" aria-label="ルーレット">
       <div class="wheel-area">
         <p id="wheel-name" class="wheel-name" aria-hidden="true"></p>
         <div id="wheel" class="wheel" aria-hidden="true"></div>
@@ -102,13 +113,13 @@
     <ul class="sibling-links"><li><a href="./amida/">あみだくじ</a></li><li><a href="./odai/">お題の一覧</a></li><li><a href="/nittei-kouho/">日程調整 候補日</a></li><li><a href="/easy-split/">割り勘（多め・少なめ）・清算</a></li><li><a href="/bingo/">ビンゴ</a></li></ul>
 
     <!-- ② 候補一覧 -->
-    <section class="candidates-section" aria-label="候補一覧">
+    <section class="card candidates-section" aria-label="候補一覧">
       <h2>候補一覧 (<span id="candidate-count">0</span>件)</h2>
       <ul id="candidate-list" class="candidate-list" role="list"></ul>
     </section>
 
     <!-- ③ 候補入力 -->
-    <section class="input-section" aria-label="候補入力">
+    <section class="card input-section" aria-label="候補入力">
       <h2>候補を追加</h2>
 
       <div class="input-group">
@@ -145,14 +156,14 @@
     </section>
 
     <!-- ④ 履歴 -->
-    <section id="history-section" class="history-section" aria-label="抽選履歴" style="display:none">
+    <section id="history-section" class="card history-section" aria-label="抽選履歴" style="display:none">
       <h2>履歴 (最新10件)</h2>
       <ul id="history-list" class="history-list" role="list"></ul>
       <button id="clear-history-btn" class="btn" aria-label="履歴を削除">履歴を削除</button>
     </section>
 
     <!-- ⑤ 設定（最下部） -->
-    <section class="settings-panel" aria-label="設定">
+    <section class="card settings-panel" aria-label="設定">
       <h2>設定</h2>
       <div class="settings-grid">
         <div class="setting-item">
@@ -180,7 +191,7 @@
     </section>
 
     <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool content-section" id="about-tool">
+    <details class="card about-tool" id="about-tool">
       <summary>使い方・計算のしくみ・注意</summary>
       <h3>ルーレットでできること</h3>
       <p>入れた候補の中から、ルーレットを回してランダムに1つ、または指定した数だけ選びます。今日のランチ、掃除当番、グループ分け、パーティーのプレゼント抽選、ゲームのお題のように、迷っていることをその場で決めたいときに使います。</p>
@@ -200,7 +211,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/atsumari/">イベント・幹事</a></li><!-- yorozu-foot:end -->
@@ -212,7 +223,7 @@
       </ul>
     </nav>
 
-    <p class="copyright">&copy; 2026 yorozu-craft. All rights reserved.</p>
+    <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
 
     <!-- 広告枠（ページ最下部・UIの外） -->
     <!-- AD_PLACEHOLDER: 広告の位置を指定する場合はここに AdSense の広告ユニットを入れる（今は全ページの <head> のタグによる自動広告） -->
@@ -226,6 +237,7 @@
   <script src="./wheel.js"></script>
   <script src="./reset-storage.js"></script>
   <script src="./main.js"></script>
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

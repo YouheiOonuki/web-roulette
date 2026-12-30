@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <!-- Google AdSense: サイト所有確認の meta だけ（広告の script は外した。yorozu-plans D863） -->
@@ -27,8 +27,20 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
+
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="ツールの候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべてのツールを見る</a></p>
+    </div>
+  </header>
 
   <nav class="sibling-nav no-print" aria-label="このツールのページ">
     <a href="../">ルーレット</a>
@@ -36,12 +48,10 @@
     <a href="./" aria-current="page">お題</a>
   </nav>
 
-  <header class="app-header">
-    <h1>お題の一覧（ルーレットで回せます）</h1>
-    <p class="subtitle">「ルーレットで回す」を押すと、その一覧が候補に入ります。</p>
-  </header>
+  <main class="v3-read">
 
-  <main class="app-main">
+    <h1>お題の一覧（ルーレットで回せます）</h1>
+    <p class="card">「ルーレットで回す」を押すと、その一覧が候補に入ります。</p>
 
     <nav class="card no-print" aria-label="一覧の目次">
       <p class="small">山手線ゲーム（<a href="#yamanote-kids">小学生</a>・<a href="#yamanote-teen">中学生〜</a>）・<a href="#osama-kids">王様ゲーム（子ども向け）</a>・<a href="#batsu-soft">やさしい罰ゲーム</a>・<a href="#senryu">川柳・俳句</a>・<a href="#oekaki">お絵かき</a>・<a href="#talk">トークテーマ</a>・<a href="#dice">サイコロ</a>・<a href="#coin">コイン</a>・<a href="#janken">じゃんけん</a></p>
@@ -318,11 +328,11 @@
     </section>
     <!-- ODAI:END -->
 
-    <p class="small center no-print">お題はこのサイトで書いたものです。占い・診断のお題は載せていません。</p>
+    <p class="small no-print">お題はこのサイトで書いたものです。占い・診断のお題は載せていません。</p>
 
   </main>
 
-  <footer class="app-footer no-print">
+  <footer class="v3-foot no-print">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/atsumari/">イベント・幹事</a></li><!-- yorozu-foot:end -->
@@ -336,6 +346,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
