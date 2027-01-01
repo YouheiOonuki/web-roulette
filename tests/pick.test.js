@@ -5,10 +5,12 @@ const P = require('../pick.js');
 
 const C = ['カレー', 'ラーメン', '寿司', '焼肉', 'パスタ'].map((name) => ({ name, weight: 1 }));
 
-test('parseText: 区切りごとに分け、空白と空の行を捨てる', () => {
-  assert.deepEqual(P.parseText(' a \n\nb\n c', 'newline'), ['a', 'b', 'c']);
-  assert.deepEqual(P.parseText('a, b,,c', 'comma'), ['a', 'b', 'c']);
-  assert.deepEqual(P.parseText('a;b', 'semicolon'), ['a', 'b']);
+test('parseText: 改行・「、」・「,」のどれでも分け、空白と空の行を捨てる', () => {
+  assert.deepEqual(P.parseText(' a \r\n\nb\n c'), ['a', 'b', 'c']);
+  assert.deepEqual(P.parseText('a, b,,c'), ['a', 'b', 'c']);
+  assert.deepEqual(P.parseText('あ、い、う'), ['あ', 'い', 'う']);
+  assert.deepEqual(P.parseText('あ、い\nう，え,お、'), ['あ', 'い', 'う', 'え', 'お']);
+  assert.deepEqual(P.parseText('a;b'), ['a;b']);
 });
 
 test('seeded: 同じ種なら同じ列（Park–Miller の式と同じ値）', () => {

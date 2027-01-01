@@ -6,15 +6,9 @@
 (function (root) {
   'use strict';
 
-  /** 貼った文を候補の名前の列に（区切り: 'newline' | 'comma' | 'semicolon'）。前後の空白を取り、空の行は捨てる */
-  function parseText(text, delimiterType) {
-    var sep;
-    switch (delimiterType) {
-      case 'comma': sep = ','; break;
-      case 'semicolon': sep = ';'; break;
-      default: sep = '\n';
-    }
-    return String(text).split(sep)
+  /** 入れた文を候補の名前の列に。改行・「、」・「,」（全角も）のどれでも区切る。前後の空白を取り、空は捨てる */
+  function parseText(text) {
+    return String(text).split(/[\r\n、,，]+/)
       .map(function (s) { return s.trim(); })
       .filter(function (s) { return s.length > 0; });
   }
