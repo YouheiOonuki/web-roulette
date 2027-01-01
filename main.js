@@ -28,7 +28,6 @@
     weightToggle: document.getElementById('weight-toggle'),
     historyToggle: document.getElementById('history-toggle'),
     candidateInput: document.getElementById('candidate-input'),
-    delimiter: document.getElementById('delimiter'),
     addBtn: document.getElementById('add-btn'),
     resetBtn: document.getElementById('reset-btn'),
     presetBtn: document.getElementById('preset-btn'),
@@ -150,7 +149,9 @@
       btn.className = 'chip';
       btn.setAttribute('data-odai', l.id);
       btn.textContent = l.title;
-      btn.addEventListener('click', function () { loadOdai(l.id, true); });
+      btn.addEventListener('click', function () {
+        if (loadOdai(l.id, true)) dom.wheelName.scrollIntoView({ block: 'start' });   // お題は輪の下に在るので、入れ替わった輪を見せる
+      });
       dom.odaiChips.appendChild(btn);
     });
   }
@@ -170,17 +171,16 @@
   // ask: 今の候補が自分で入れた物のときだけ、置き換えてよいか聞く
   function loadOdai(id, ask) {
     var l = window.Odai.byId(id);
-    if (!l || isSpinning) return;
+    if (!l || isSpinning) return false;
     if (ask && isOwnList() &&
-        !confirm('今の候補（' + candidates.length + '件）を「' + l.title + '」に置き換えますか？')) return;
+        !confirm('今の候補（' + candidates.length + '件）を「' + l.title + '」に置き換えますか？')) return false;
     candidates = l.items.map(function (name) { return { name: name, weight: 1 }; });
     saveCandidates();
     dom.selectCount.value = 1;
     renderCandidates();
     updateSelectCountMax();
+    return true;
   }
-
-  function parseText(text, delimiterType) { return Pick.parseText(text, delimiterType); }
 
   function addCandidatesFromNames(names) {
     names.forEach(function (name) {
@@ -297,7 +297,7 @@
     if (candidates.length === 0) {
       var li = document.createElement('li');
       li.className = 'candidate-empty';
-      li.textContent = '候補がありません。下の入力欄から追加してください。';
+      li.textContent = '候補がありません。';
       dom.candidateList.appendChild(li);
       return;
     }
@@ -635,7 +635,7 @@
     dom.addBtn.addEventListener('click', function () {
       var text = dom.candidateInput.value;
       if (!text.trim()) return;
-      var names = parseText(text, dom.delimiter.value);
+      var names = Pick.parseText(text);
       if (names.length > 0) {
         addCandidatesFromNames(names);
         dom.candidateInput.value = '';
@@ -738,12 +738,6 @@
       dom.startBtn.click();
     });
 
-    dom.candidateInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && dom.delimiter.value !== 'newline' && !e.shiftKey) {
-        e.preventDefault();
-        dom.addBtn.click();
-      }
-    });
   }
 
   // ===========================

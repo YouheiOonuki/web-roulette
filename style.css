@@ -127,8 +127,10 @@ body { min-height: 100vh; }
 .wheel-hub { fill: var(--card); stroke: var(--accent); stroke-width: 5; }
 .wheel-needle { fill: var(--text); stroke: var(--card); stroke-width: 2.5; stroke-linejoin: round; transform-origin: 0 -106px; }
 
-/* お題の札: 狭い画面は 2 段を横に送る */
-.odai-chips { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: max-content; gap: var(--sp-2); overflow-x: auto; margin: 0 calc(-1 * var(--gut)); padding: var(--sp-1) var(--gut); }
+.odai-note { font-size: var(--fs-s); color: var(--muted); margin-bottom: var(--sp-3); }
+.odai-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.odai-chips + .odai-note { margin: var(--sp-3) 0 0; }
+.odai-note a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .odai-chips .chip { font-size: var(--fs-s); }
 .odai-chips .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .odai-chips .chip[aria-pressed="true"]::before { content: '✓'; margin-right: var(--sp-1); }
@@ -143,11 +145,10 @@ body { min-height: 100vh; }
 .select-count-max { font-size: var(--fs-s); color: var(--muted); }
 html .v3-sheet > .card.roulette-section { padding-top: 0; }   /* 狭い幅で「回す」までを 1 画面に入れる */
 
-/* PC: 左に輪、右にお題と「回す」。1 画面に入れる */
+/* PC: 左に輪、右に「回す」と候補の入力。1 画面に入れる */
 @media (min-width: 900px) {
   .roulette-section { grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
   .wheel, .movie { width: min(100%, 400px, 56svh); }
-  .odai-chips { display: flex; flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 }
 
 /* 候補一覧 */
@@ -168,14 +169,11 @@ html .v3-sheet > .card.roulette-section { padding-top: 0; }   /* 狭い幅で「
 .candidate-empty { text-align: center; color: var(--muted); padding: var(--sp-4); }
 
 /* 入力 */
-.input-group { margin-bottom: var(--sp-4); }
-.input-group:last-child { margin-bottom: 0; }
 .input-group-buttons { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-.input-group label { display: block; font-weight: 700; margin-bottom: var(--sp-1); }
 textarea { width: 100%; line-height: var(--lh-body); resize: vertical; }
-.input-controls { display: flex; align-items: center; justify-content: space-between; margin-top: var(--sp-2); gap: var(--sp-2); flex-wrap: wrap; }
-.delimiter-select { display: flex; align-items: center; gap: var(--sp-2); }
-.input-group .delimiter-select label { display: inline; font-weight: 400; margin-bottom: 0; }
+.add-group { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-2); align-items: stretch; }
+.add-group label { grid-column: 1 / -1; font-weight: 700; }
+.candidate-list + .input-group-buttons { margin-top: var(--sp-3); }
 .file-hint { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-2); }   /* 上の選ぶ欄との間 8px（Q-418） */
 
 /* ボタン（主は .btn-primary、ほかは .btn。色と線は皮が持つ） */
@@ -214,9 +212,7 @@ a.btn, a.btn-primary { text-decoration: none; text-align: center; }
 .footer-nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); text-decoration: none; }
 .footer-nav a:hover, .footer-nav a[aria-current="page"] { color: var(--accent); }
 
-/* ほかのページ（あみだくじ・お題）へのリンク。区切りは字（・）でなく間隔で、折れても行が区切りから始まらない */
-.sibling-links { list-style: none; padding: 0; margin: 0 0 var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
-.sibling-links a { display: inline-flex; align-items: center; min-height: var(--tap); }
+/* ほかのページ（あみだくじ・お題）へのリンク */
 .sibling-nav { padding: 0 var(--gut); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
 .sibling-nav a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }   /* 押す所は 44px 四方・間 8px 以上（Q-418。あみだと同じ） */
 .sibling-nav a[aria-current="page"] { color: var(--text); font-weight: 700; text-decoration: none; }
